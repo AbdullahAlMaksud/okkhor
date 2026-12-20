@@ -1,4 +1,5 @@
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
+#[cfg(not(windows))]
 use interprocess::local_socket::{prelude::*, GenericNamespaced, ListenerOptions, Stream};
 use okkhor_engine::*;
 use reqwest::blocking::{multipart, Client};
@@ -10,6 +11,7 @@ use std::{
     thread,
     time::{Duration, Instant},
 };
+#[cfg(not(windows))]
 use tauri::{AppHandle, Emitter};
 
 type R<T> = Result<T, String>;
@@ -205,7 +207,7 @@ fn offline(wav: &[u8], gpu: bool, lang: &str, deadline: Instant) -> R<String> {
     }
     Ok(result)
 }
-fn transcribe(wav: Vec<u8>, cfg: &Settings, app: &AppHandle) -> R<String> {
+fn transcribe(wav: Vec<u8>, cfg: &Settings, status: &impl Fn(&str)) -> R<String> {
     // Voice::poll allows 190s including up to 60s of capture. Share the
     // remaining budget between cloud, GPU and CPU attempts.
     let deadline = Instant::now() + Duration::from_secs(120);
@@ -240,12 +242,17 @@ fn transcribe(wav: Vec<u8>, cfg: &Settings, app: &AppHandle) -> R<String> {
                 return Err(format!("Groq • {}", r.status()))
             }
             _ => {
-                let _ = app.emit("voice-status", "ক্লাউড পাওয়া যায়নি, অফলাইনে চলছে");
+                status("ক্লাউড পাওয়া যায়নি, অফলাইনে চলছে");
             }
         }
     }
     offline(&wav, cfg.gpu, "bn", deadline)
 }
+#[cfg(not(windows))]
+pub fn installed() -> bool {
+    cli().is_file()
+}
+#[cfg(not(windows))]
 fn dictate(stream: &mut Stream, app: &AppHandle) -> R<String> {
     let cfg = settings(&open().ok_or("ডেটাবেস পাওয়া যায়নি")?);
     if !cfg!(feature = "smoke") && !cfg.cloud && (!model().is_file() || !cli().is_file()) {
@@ -269,44 +276,64 @@ fn dictate(stream: &mut Stream, app: &AppHandle) -> R<String> {
     }
     #[cfg(not(feature = "smoke"))]
     {
-        let (mic, data, rate) = capture(&cfg.mic)?;
-        let _ = app.emit("voice-status", "recording");
         stream.set_nonblocking(true).map_err(|e| e.to_string())?;
-        let start = Instant::now();
-        let mut last = start;
-        loop {
-            let mut cmd = [0];
-            match stream.read(&mut cmd) {
-                Ok(1) if cmd == [b'S'] => break,
-                Ok(1) if cmd == [b'.'] => last = Instant::now(),
-                Ok(0) if cfg!(windows) => {}
-                Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {}
-                _ => return Ok(String::new()),
-            }
-            if last.elapsed() > Duration::from_secs(3) {
-                return Ok(String::new());
-            }
-            if start.elapsed().as_secs() >= 60 {
-                break;
-            }
-            thread::sleep(Duration::from_millis(40));
-        }
-        drop(mic);
-        stream.set_nonblocking(false).map_err(|e| e.to_string())?;
-        let _ = app.emit("voice-status", "processing");
-        let audio = encode(&data.lock().map_err(|_| "অডিও পড়া যায়নি")?, rate)?;
-        let result = transcribe(audio, &cfg, app)?;
-        if result.trim().is_empty() {
-            return Err("কথা শনাক্ত হয়নি".into());
-        }
-        let result = if cfg.mixed {
-            crate::mixed::normalize(&result)
-        } else {
-            result
-        };
-        Ok(result.split_whitespace().collect::<Vec<_>>().join(" "))
+        record(
+            &cfg,
+            |s| {
+                let _ = app.emit("voice-status", s);
+            },
+            || {
+                let mut cmd = [0];
+                match stream.read(&mut cmd) {
+                    Ok(1) => Some(cmd[0]),
+                    Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => None,
+                    _ => Some(b'X'),
+                }
+            },
+        )
     }
 }
+
+#[cfg(not(feature = "smoke"))]
+pub fn record(
+    cfg: &Settings,
+    status: impl Fn(&str),
+    mut signal: impl FnMut() -> Option<u8>,
+) -> R<String> {
+    let (mic, data, rate) = capture(&cfg.mic)?;
+    status("recording");
+    let start = Instant::now();
+    let mut last = start;
+    loop {
+        match signal() {
+            Some(b'S') => break,
+            Some(b'.') => last = Instant::now(),
+            None => {}
+            _ => return Ok(String::new()),
+        }
+        if last.elapsed() > Duration::from_secs(3) {
+            return Ok(String::new());
+        }
+        if start.elapsed().as_secs() >= 60 {
+            break;
+        }
+        thread::sleep(Duration::from_millis(40));
+    }
+    drop(mic);
+    status("processing");
+    let audio = encode(&data.lock().map_err(|_| "অডিও পড়া যায়নি")?, rate)?;
+    let result = transcribe(audio, cfg, &status)?;
+    if result.trim().is_empty() {
+        return Err("কথা শনাক্ত হয়নি".into());
+    }
+    let result = if cfg.mixed {
+        crate::mixed::normalize(&result)
+    } else {
+        result
+    };
+    Ok(result.split_whitespace().collect::<Vec<_>>().join(" "))
+}
+#[cfg(not(windows))]
 pub fn serve(app: AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     let db = open().ok_or("Database unavailable")?;
     let random = || {
@@ -399,4 +426,43 @@ mod tests {
         let text = offline(&wav, false, "en", Instant::now() + Duration::from_secs(120)).unwrap();
         assert!(text.contains("country"), "{text}");
     }
+}
+
+pub fn download(progress: impl Fn(usize)) -> R<()> {
+    fn err(e: impl ToString) -> String {
+        e.to_string()
+    }
+    use sha2::{Digest, Sha256};
+    if model().exists() {
+        return Ok(());
+    }
+    let mut response=reqwest::blocking::Client::builder().timeout(std::time::Duration::from_secs(1800)).build().map_err(err)?
+            .get("https://huggingface.co/tastudioby0mf99/tas-bangla-whisper/resolve/main/ggml-bangla-small-q5.bin").send().and_then(|r|r.error_for_status()).map_err(err)?;
+    let mut dest = tempfile::NamedTempFile::new_in(folder()).map_err(err)?;
+    let mut hash = Sha256::new();
+    let mut buf = [0; 65536];
+    let mut total = 0;
+    let mut last = 0;
+    loop {
+        let n = response.read(&mut buf).map_err(err)?;
+        if n == 0 {
+            break;
+        }
+        total += n;
+        if total > 175209680 {
+            return Err("Invalid model size".into());
+        }
+        hash.update(&buf[..n]);
+        dest.write_all(&buf[..n]).map_err(err)?;
+        let pct = total * 100 / 175209680;
+        if pct > last {
+            progress(pct);
+            last = pct;
+        }
+    }
+    if format!("{:x}", hash.finalize()) != HASH {
+        return Err("মডেলের হ্যাশ মেলেনি".into());
+    }
+    dest.persist_noclobber(model()).map_err(err)?;
+    Ok(())
 }

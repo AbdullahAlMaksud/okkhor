@@ -36,15 +36,6 @@ VIAddVersionKey "LegalCopyright" "Okkhor contributors"
   !insertmacro ${action} "" "OkkhorPhonetic.exe"
   !insertmacro ${action} "" "WebView2Loader.dll"
   !if "${action}" == "CopyFile"
-    SetOutPath "$INSTDIR\whisper"
-  !endif
-  !insertmacro ${action} "whisper\" "whisper-cli.exe"
-  !insertmacro ${action} "whisper\" "ggml-base.dll"
-  !insertmacro ${action} "whisper\" "ggml-cpu.dll"
-  !insertmacro ${action} "whisper\" "ggml.dll"
-  !insertmacro ${action} "whisper\" "SDL2.dll"
-  !insertmacro ${action} "whisper\" "whisper.dll"
-  !if "${action}" == "CopyFile"
     SetOutPath "$INSTDIR\notices"
   !endif
   !insertmacro ${action} "notices\" "jatiya.txt"
@@ -54,7 +45,6 @@ VIAddVersionKey "LegalCopyright" "Okkhor contributors"
   !insertmacro ${action} "notices\" "okkhor.txt"
   !insertmacro ${action} "notices\" "react.txt"
   !insertmacro ${action} "notices\" "upodesh.txt"
-  !insertmacro ${action} "notices\" "whisper.cpp.txt"
   SetOutPath "$INSTDIR"
 !macroend
 
@@ -95,7 +85,7 @@ ShowUninstDetails show
 !define MUI_UNWELCOMEFINISHPAGE_BITMAP "${ROOT}\wizard.bmp"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "Okkhor ${VERSION} Setup"
-!define MUI_WELCOMEPAGE_TEXT "Install the Bangla keyboard for your Windows account. No administrator access is required.$\r$\n$\r$\nSave your work and exit Okkhor from the system tray before continuing.$\r$\n$\r$\nOkkhor needs Microsoft Edge WebView2 Runtime. You can download the optional offline voice model later in Settings."
+!define MUI_WELCOMEPAGE_TEXT "Install the Bangla keyboard for your Windows account. No administrator access is required.$\r$\n$\r$\nSave your work and exit Okkhor from the system tray before continuing.$\r$\n$\r$\nOkkhor needs Microsoft Edge WebView2 Runtime. Voice typing requires the separate Okkhor Voice installer."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_DIRECTORY
@@ -157,6 +147,19 @@ Section "Okkhor keyboard" Core
   ${EndIf}
   !insertmacro CheckClosed "Okkhor.exe"
   !insertmacro CheckClosed "OkkhorPhonetic.exe"
+  ; Retire only the files from the pre-0.5.1 voice runtime on upgrade.
+  ${If} ${FileExists} "$INSTDIR\Uninstall.exe"
+  ${AndIf} ${FileExists} "$INSTDIR\notices\whisper.cpp.txt"
+    !insertmacro CheckClosed "whisper\whisper-cli.exe"
+    Delete "$INSTDIR\whisper\whisper-cli.exe"
+    Delete "$INSTDIR\whisper\ggml-base.dll"
+    Delete "$INSTDIR\whisper\ggml-cpu.dll"
+    Delete "$INSTDIR\whisper\ggml.dll"
+    Delete "$INSTDIR\whisper\SDL2.dll"
+    Delete "$INSTDIR\whisper\whisper.dll"
+    Delete "$INSTDIR\notices\whisper.cpp.txt"
+    RMDir "$INSTDIR\whisper"
+  ${EndIf}
   !insertmacro Payload CopyFile
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKCU "${UNINSTALL}" "DisplayName" "Okkhor"
@@ -178,7 +181,7 @@ Section /o "Desktop shortcut" DesktopLink
   WriteRegDWORD HKCU "${UNINSTALL}" "DesktopLink" 1
 SectionEnd
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
-  !insertmacro MUI_DESCRIPTION_TEXT ${Core} "Includes phonetic typing, the national layout and the offline Whisper runtime. The voice model is a separate download."
+  !insertmacro MUI_DESCRIPTION_TEXT ${Core} "Includes phonetic typing, the national layout and both key maps. Install Okkhor Voice separately for dictation."
   !insertmacro MUI_DESCRIPTION_TEXT ${StartMenu} "Open Okkhor from your Windows Start menu."
   !insertmacro MUI_DESCRIPTION_TEXT ${DesktopLink} "Add an Okkhor shortcut to your desktop."
 !insertmacro MUI_FUNCTION_DESCRIPTION_END

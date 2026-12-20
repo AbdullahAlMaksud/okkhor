@@ -1,5 +1,12 @@
 # Okkhor release notes
 
+## 0.5.1 · Smaller Windows keyboard and optional Okkhor Voice
+
+- Browse the National and Phonetic key maps in the editor. Explore Shift, g combinations and AltGr without changing the active keyboard.
+- Reduce Windows package sizes with stripped helper symbols and a compressed transparent Sundarbans splash.
+- Install **Okkhor Voice** separately for offline or cloud dictation. One add-on works across all Windows keyboard packages. Existing offline models and dictionary entries stay in the user profile.
+- Add a Windows Folder ZIP for one-time extraction. The single-file Portable launcher still supports `/TRAY`.
+
 ## 0.5.0 · Windows tray and recovery
 
 - Start the portable edition with `Okkhor-Portable-x64.exe /TRAY` to use the keyboard and native Windows toolbar without opening WebView2. The regular launch shows the Sundarbans opening illustration and editor.

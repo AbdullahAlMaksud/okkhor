@@ -79,7 +79,7 @@ pub fn finish(app: AppHandle) {
 
 fn layout(width: u32) -> Option<image::RgbaImage> {
     let original = image::load_from_memory_with_format(
-        include_bytes!("../art/opening.png"),
+        include_bytes!("../art/opening-2x.png"),
         image::ImageFormat::Png,
     )
     .ok()?;

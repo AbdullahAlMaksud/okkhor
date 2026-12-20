@@ -4,7 +4,7 @@ The repository contains original application code and third-party materials. Eac
 
 - [okkhor](https://github.com/gulshan/okkhor) powers phonetic conversion. The parser regression examples in engine/tests/upstream.rs retain the [upstream MIT notice](engine/tests/LICENSE-okkhor.txt).
 - [Ingit](ingit/) uses the [Bengali word list](https://github.com/OpenBangla/upodesh/blob/2aee9a5c8270cfe3c7abb578df1884f0913fff80/data/source-words.txt) from OpenBangla/upodesh 0.4.0. The [MIT notice](ingit/data/LICENSE-upodesh.txt) ships in both Linux and Windows packages. The search and ranking implementation is original to Okkhor.
-- [whisper.cpp](https://github.com/ggml-org/whisper.cpp) provides the Windows CPU transcription runtime. Its MIT notice is included in the Windows packages.
+- [whisper.cpp](https://github.com/ggml-org/whisper.cpp) provides the Windows CPU transcription runtime. Its MIT notice is included in the optional Windows Okkhor Voice bundle.
 - The [Bangla Whisper model](https://huggingface.co/tastudioby0mf99/tas-bangla-whisper) is downloaded separately when requested. Refer to the provider for model terms and attribution.
 - [Noto Serif Bengali](docs/assets/noto.txt) and [Noto Serif](docs/assets/noto-serif.txt) are distributed under the SIL Open Font License. The website serves local WOFF2 subsets.
 - The desktop uses [Tauri](https://github.com/tauri-apps/tauri), [React](https://github.com/facebook/react), [Lucide](https://lucide.dev/) and the [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) loader on Windows. See Cargo.lock and package-lock.json for dependency versions.

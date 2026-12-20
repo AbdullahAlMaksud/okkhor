@@ -451,6 +451,9 @@ footer .brand { font-size: clamp(24px, 2.1vw, 36px); color: var(--ink); }
   border-radius: 20px;
 }
 .packages article:first-child { background: var(--paper); }
+.packages .voice-addon { border: 1px dashed var(--accent); }
+#panel-windows .packages article { display: flex; flex-direction: column; align-items: flex-start; }
+#panel-windows .packages p { flex: 1; }
 .packages h3 { margin: 0; font-size: 22px; }
 .packages p, .packages .more { font-size: 15px; }
 .packages .cta { width: fit-content; margin: 20px 0 14px; }

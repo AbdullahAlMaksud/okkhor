@@ -113,11 +113,16 @@ The [v0.2.0 desktop, Fcitx and bundle](https://github.com/AbdullahAlMaksud/okkho
 Windows x64 requires Microsoft Edge WebView2 Runtime. Save your notes and exit any running copy from the system tray. Choose one download.
 
 - [Setup](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Setup-x64.exe) installs for your account, with folder selection, optional shortcuts and an uninstaller.
-- [Portable](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Portable-x64.exe) runs from a single file. It extracts the runtime temporarily. Both editions share settings, the personal dictionary and offline models in `%LOCALAPPDATA%\Okkhor`.
+- [Portable](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Portable-x64.exe) runs from a single file. It extracts the runtime temporarily. All editions share settings, the personal dictionary and downloaded models in `%LOCALAPPDATA%\Okkhor`.
+- [Folder ZIP](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Folder-x64.zip) extracts once. Keep the files together and run `Okkhor.exe`. Use `Okkhor.exe --portable --hidden` to start in the tray.
 
-The EXEs are unsigned. Compare `Get-FileHash .\Okkhor-*-x64.exe` with [Windows checksums](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/SHA256SUMS-Windows.txt). Choose an English keyboard in Windows, use F12 to switch languages and try `ami`. Download the optional offline voice model in Settings.
+The Windows files are unsigned. Compare `Get-FileHash .\Okkhor-*-x64.*` with [Windows checksums](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/SHA256SUMS-Windows.txt). Choose an English keyboard in Windows, use F12 to switch languages and try `ami`. For dictation, install [Okkhor Voice](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Voice-x64.exe) once per account. Both offline and cloud modes need the add-on. Open Voice Typing and click **আবার পরীক্ষা করুন** to detect it. Download the 167 MiB offline model once or enter your Groq API key for cloud transcription. Cloud mode sends audio to Groq. Existing models are reused. Remove Okkhor Voice separately in Windows Settings. See the [Bengali voice guide](VOICE-BN.md).
 
-### Windows memory and recovery in 0.5.0
+### Keyboard reference in the desktop app
+
+Select **কী-ম্যাপ** in the sidebar or beside the scratchpad layout. Switch between **ফোনেটিক** and **জাতীয়** without changing the typing layout. The National diagram shows the unmodified keys, Shift, g followed by a key, g followed by a shifted key, and AltGr. Search by Bengali text or a case-sensitive key sequence such as `jgN`.
+
+### Windows memory and recovery
 
 For a light startup use `Okkhor-Portable-x64.exe /TRAY` or enable launch at sign-in in the installed edition. The Windows tray, floating toolbar and phonetic helper run without starting the editor. Open the editor from the tray menu or the toolbar logo. Closing the editor releases its WebView after the text is handed to the tray process. The draft stays in memory for this session only. Save important notes before Exit, updating or shutting down.
 

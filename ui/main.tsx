@@ -69,7 +69,7 @@ const tabs = [
   ["ভয়েস টাইপিং", Mic],
   ["অভিধান", BookOpen],
   ["সেটিংস", Settings2],
-  ["ফোনেটিক কী-ম্যাপ", Grid2X2],
+  ["কী-ম্যাপ", Grid2X2],
 ] as const;
 const shortcuts: Record<number, string> = {
   123: "F12",
@@ -160,6 +160,7 @@ function App() {
       if (id === refreshId.current) {
         setInfo(next);
         setLoadFailed(false);
+        return next;
       }
     }).catch((e) => {
       if (id === refreshId.current) {
@@ -319,6 +320,12 @@ function App() {
       .catch(notice);
   }
   async function voice() {
+    if (!linux && !info?.cli && !dictating.current) {
+      finish();
+      pageTo(1);
+      refresh(1);
+      return;
+    }
     if (dictating.current) {
       await invoke("dictate", { action: "stop" }).catch(notice);
       return;
@@ -476,11 +483,12 @@ function App() {
   </div>;
   const c = info.cfg,
     Mode = c.cloud ? Cloud : HardDrive;
+  const needsBundle = !linux && !info.cli;
   const voiceText = recording
     ? "শুনছি… " + bn(sec) + " সেকেন্ড"
     : busy
       ? "লেখা তৈরি হচ্ছে…"
-      : "ভয়েস টাইপিং";
+      : needsBundle ? "ভয়েস বান্ডেল নিন" : "ভয়েস টাইপিং";
   if (mini) {
     const local = external === false || !c.system_phonetic;
     const openPage = (event: string) =>
@@ -619,9 +627,9 @@ function App() {
           <button className="device" onClick={() => { pageTo(1); refresh(1); }}>
             <Mode />
             <div>
-              {c.cloud ? "Groq Cloud" : "অফলাইন মোড"}
+              {needsBundle ? "অক্ষর ভয়েস" : c.cloud ? "Groq Cloud" : "অফলাইন মোড"}
               <small>
-                {c.cloud ? "Whisper Large v3" : "Bangla Whisper Small"}
+                {needsBundle ? "আলাদা বান্ডেল" : c.cloud ? "Whisper Large v3" : "Bangla Whisper Small"}
               </small>
             </div>
             <ChevronRight />
@@ -643,7 +651,7 @@ function App() {
                   "কণ্ঠ থেকে লেখা তৈরির পদ্ধতি বেছে নিন।",
                   "পছন্দের বানান পরের বার সবার আগে দেখাবে।",
                   "নিজের মতো করে কীবোর্ড সাজান।",
-                  "বড় ও ছোট হাতের কী আলাদা। যেমন t দিয়ে ত আর T দিয়ে ট।",
+                  "ফোনেটিক ও জাতীয় লেআউটে কোন কী দিয়ে কী লিখবেন দেখুন।",
                 ][page]
               }
             </p>
@@ -685,6 +693,17 @@ function App() {
                     <option value="phonetic">ফোনেটিক</option>
                     <option value="national">জাতীয়</option>
                   </select>
+                  <button
+                    className="view-keymap"
+                    title="নির্বাচিত লেআউটের কী-ম্যাপ দেখুন"
+                    onClick={() => {
+                      if (dictating.current) cancel();
+                      finish();
+                      pageTo(4);
+                    }}
+                  >
+                    <Grid2X2 /> কী-ম্যাপ
+                  </button>
                 </span>
                 <button
                   title="কপি করুন"
@@ -765,7 +784,7 @@ function App() {
                 ) : (
                   <span>
                     <Mode />
-                    {c.cloud ? "ক্লাউড" : "অফলাইন"}
+                    {needsBundle ? "ঐচ্ছিক" : c.cloud ? "ক্লাউড" : "অফলাইন"}
                   </span>
                 )}
               </div>
@@ -783,7 +802,27 @@ function App() {
             </div>
           </>
         )}
-        {page === 1 && (
+        {page === 1 && needsBundle && (
+          <section className="voice-bundle">
+            <Mic />
+            <h2>অক্ষর ভয়েস</h2>
+            <p>ভয়েস টাইপিং চালু করতে আলাদা বান্ডেলটি একবার ইনস্টল করুন।</p>
+            <ol>
+              <li>ডাউনলোড পেজ থেকে <b>Okkhor-Voice-x64.exe</b> নিন।</li>
+              <li>ফাইলটি চালিয়ে ইনস্টল করুন। তারপর এখানে ফিরে আবার পরীক্ষা করুন।</li>
+              <li>অফলাইনে ব্যবহারের জন্য বাংলা মডেল ডাউনলোড করুন অথবা ক্লাউডের জন্য নিজের Groq API Key দিন।</li>
+            </ol>
+            <div>
+              <button className="primary" onClick={() => invoke("voice_bundle_page").catch(notice)}>
+                <Download /> ডাউনলোড পেজ খুলুন
+              </button>
+              <button onClick={() => refresh(1).then((state) => {
+                if (state && !state.cli) notice("ভয়েস বান্ডেল পাওয়া যায়নি");
+              })}>আবার পরীক্ষা করুন</button>
+            </div>
+          </section>
+        )}
+        {page === 1 && !needsBundle && (
           <>
             <div className="modes">
               {["অফলাইন", "ক্লাউড"].map((t, i) => (
@@ -960,7 +999,7 @@ function App() {
             </section>
           </>
         )}
-        {page === 4 && <KeyMap />}
+        {page === 4 && <KeyMap initialNational={c.national} />}
         {page === 3 && (
           <section>
             <Row title="থিম">{themeSwitch()}</Row>

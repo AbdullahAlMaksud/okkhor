@@ -114,11 +114,17 @@ sudo bash install.sh
 Windows x64-এ Microsoft Edge WebView2 Runtime লাগবে। খাতার লেখা রেখে সিস্টেম ট্রে থেকে আগের কপিটি বন্ধ করুন।
 
 - [সেটআপ](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Setup-x64.exe) চালিয়ে ফোল্ডার ও শর্টকাট বেছে নিন। পরে Windows Settings থেকে সরাতে পারবেন।
-- [পোর্টেবল](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Portable-x64.exe) ফাইলটি সরাসরি চালান। প্রয়োজনীয় ফাইল সাময়িকভাবে খোলা হয়। দুই সংস্করণের সেটিংস, ব্যক্তিগত অভিধান ও মডেল `%LOCALAPPDATA%\Okkhor` ফোল্ডারে থাকে।
+- [পোর্টেবল](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Portable-x64.exe) ফাইলটি সরাসরি চালান। প্রয়োজনীয় ফাইল সাময়িকভাবে খোলা হয়। তিন সংস্করণের সেটিংস, ব্যক্তিগত অভিধান ও মডেল `%LOCALAPPDATA%\Okkhor` ফোল্ডারে থাকে।
 
-ফাইল দুটোতে ডিজিটাল স্বাক্ষর নেই। PowerShell-এ `Get-FileHash .\Okkhor-*-x64.exe` চালিয়ে [হ্যাশ মিলিয়ে নিন](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/SHA256SUMS-Windows.txt)। Windows-এ ইংরেজি কীবোর্ড রেখে অক্ষরে F12 দিয়ে বাংলা চালু করুন। অফলাইন ভয়েস টাইপিংয়ের মডেল সেটিংস থেকে আলাদা ডাউনলোড করুন।
+- [ফোল্ডার ZIP](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Folder-x64.zip) নিয়ে একবার Extract All করুন। সব ফাইল একসঙ্গে রেখে Okkhor.exe চালান। সরাসরি ট্রেতে চালাতে `Okkhor.exe --portable --hidden` ব্যবহার করুন।
 
-### ০.৫.০ সংস্করণে সরাসরি ট্রেতে চালু করা
+উইন্ডোজের ফাইলগুলোতে ডিজিটাল স্বাক্ষর নেই। PowerShell-এ `Get-FileHash .\Okkhor-*-x64.*` চালিয়ে [হ্যাশ মিলিয়ে নিন](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/SHA256SUMS-Windows.txt)। Windows-এ ইংরেজি কীবোর্ড রেখে অক্ষরে F12 দিয়ে বাংলা চালু করুন। ভয়েস টাইপিংয়ের জন্য [অক্ষর ভয়েস](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Voice-x64.exe) একবার ইনস্টল করুন। [অফলাইন ও ক্লাউড ব্যবহারের নিয়ম](VOICE-BN.md) দেখুন।
+
+### অ্যাপে জাতীয় কী-ম্যাপ
+
+লেখার খাতায় লেআউটের পাশে অথবা বাঁ দিকের মেনুতে **কী-ম্যাপ** চাপুন। **জাতীয়** বেছে নিয়ে সাধারণ, Shift, g-এর পর, g → Shift ও AltGr দেখুন। ইংরেজি কী বা বাংলা অক্ষর দিয়ে খুঁজতে পারেন। যেমন `jgN` বা `ক্ষ`। কার ও ফলার অবস্থান বোঝাতে ◌ দেখানো হয়েছে। ম্যাপে অন্য লেআউট দেখলেও খাতার টাইপিং লেআউট বদলাবে না।
+
+### সরাসরি ট্রেতে চালু করা
 
 পোর্টেবল ফাইলের ফোল্ডারে PowerShell খুলে চালান।
 

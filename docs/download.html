@@ -124,9 +124,9 @@ sudo bash install.sh</code></pre>
         </details>
       </section>
       <section class="wrap" id="panel-windows" role="tabpanel" aria-labelledby="tab-windows" tabindex="0">
-        <h2>Windows x64 · v0.5.0</h2>
+        <h2>Windows x64 · v0.5.1</h2>
         <p data-en="The native floating toolbar switches between Bangla and English. Okkhor restarts the keyboard helper if it stops unexpectedly.">নেটিভ ফ্লোটিং টুলবার থেকে বাংলা ও ইংরেজি বদলান। কীবোর্ড হেলপার হঠাৎ বন্ধ হলে অক্ষর সেটি আবার চালু করে।</p>
-        <p data-en="Both editions include the Ingit word suggestions, phonetic and national layouts, scratchpad and voice runtime. Microsoft Edge WebView2 is required. Download the optional voice model in Settings.">দুই সংস্করণেই আছে ইঙ্গিতের শব্দ সাজেশন, ফোনেটিক ও জাতীয় লেআউট, খাতা আর ভয়েস ইঞ্জিন। Microsoft Edge WebView2 লাগবে। ভয়েস মডেল সেটিংস থেকে আলাদা ডাউনলোড করুন।</p>
+        <p data-en="Choose one keyboard package. Each includes the editor, Ingit suggestions and key maps for Phonetic and National. The editor needs Microsoft Edge WebView2. Install Okkhor Voice separately if you use dictation.">কীবোর্ডের তিনটি সংস্করণ থেকে একটি বেছে নিন। সবগুলোতেই খাতা, ইঙ্গিতের সাজেশন এবং ফোনেটিক ও জাতীয় কী-ম্যাপ আছে। খাতার জন্য Microsoft Edge WebView2 লাগবে। ভয়েস টাইপিং চাইলে আলাদা অক্ষর ভয়েস ইনস্টল করুন।</p>
         <div class="packages">
           <article>
             <h3 data-en="Setup">সেটআপ</h3>
@@ -138,13 +138,27 @@ sudo bash install.sh</code></pre>
             <p data-en="Run a single EXE without installing. Preferences and models stay in your Windows profile.">ইনস্টল ছাড়াই একটি EXE চালান। সেটিংস ও মডেল আপনার Windows প্রোফাইলে থাকে।</p>
             <a class="cta" href="https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Portable-x64.exe" data-en="Download Portable ↓">পোর্টেবল ডাউনলোড ↓</a>
           </article>
+          <article>
+            <h3 data-en="Folder ZIP">ফোল্ডার ZIP</h3>
+            <p data-en="Extract all files once. Open Okkhor.exe from that folder for faster launches. Keep the files together.">একবার Extract All করুন। দ্রুত চালু করতে সেই ফোল্ডার থেকে Okkhor.exe খুলুন। সব ফাইল একসঙ্গে রাখুন।</p>
+            <a class="cta" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Folder-x64.zip" data-en="Download ZIP ↓">ZIP ডাউনলোড ↓</a>
+          </article>
+          <article class="voice-addon">
+            <h3 data-en="Okkhor Voice · Optional">অক্ষর ভয়েস · ঐচ্ছিক</h3>
+            <p data-en="Install once for all three editions. Both offline and Groq cloud dictation require this add-on.">একবার ইনস্টল করলেই তিন সংস্করণে ব্যবহার করা যায়। অফলাইন ও Groq ক্লাউড ভয়েস টাইপিংয়ের জন্য এই বান্ডেল লাগবে।</p>
+            <a class="cta" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Voice-x64.exe" data-en="Download Voice ↓">ভয়েস ডাউনলোড ↓</a>
+          </article>
         </div>
+        <h3 data-en="Set up voice typing">ভয়েস টাইপিং চালু করুন</h3>
+        <p data-en="Run Okkhor-Voice-x64.exe. In the Voice Typing tab, select Check again. Download the 167 MiB offline model once or enter a Groq API key. Previously downloaded models are reused. Cloud mode sends audio to Groq.">Okkhor-Voice-x64.exe চালান। অ্যাপের ভয়েস টাইপিং পাতায় আবার পরীক্ষা করুন চাপুন। অফলাইনের জন্য ১৬৭ MiB মডেল একবার নামান অথবা Groq API Key দিন। আগের মডেল থাকলে আবার নামাতে হবে না। ক্লাউডে অডিও Groq-এ পাঠানো হয়।</p>
+        <a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/blob/main/VOICE-BN.md" data-en="Voice setup guide →">ভয়েস নির্দেশিকা →</a>
+        <h3 data-en="Keyboard shortcuts and startup">কীবোর্ড চালু করা ও শর্টকাট</h3>
         <p data-en="To start Portable in the tray, run this command in PowerShell from the download folder. Open the editor from the tray menu or toolbar logo.">খাতা না খুলে সরাসরি ট্রেতে পোর্টেবল চালাতে ডাউনলোড ফোল্ডারে PowerShell খুলে নিচের কমান্ড দিন। ট্রে মেনু বা টুলবারের লোগো থেকে খাতা খুলতে পারবেন।</p>
         <pre><code>.\Okkhor-Portable-x64.exe /TRAY</code></pre>
         <p data-en="Closing the editor keeps your draft in memory until you exit Okkhor. Save important text before an update or restart.">খাতা বন্ধ করলেও অক্ষর চালু থাকা পর্যন্ত খসড়া মেমোরিতে থাকবে। আপডেট বা রিস্টার্টের আগে জরুরি লেখা সংরক্ষণ করুন।</p>
         <a class="more" href="./#windows-test" data-en="Compare Windows memory use →">উইন্ডোজে মেমোরির তুলনা দেখুন →</a>
         <p data-en="These files are unsigned. In PowerShell, check the downloaded file against the matching SHA-256 entry. Stop if they differ.">ফাইলগুলোতে ডিজিটাল স্বাক্ষর নেই। PowerShell-এ ডাউনলোড করা ফাইলের হ্যাশ মিলিয়ে নিন। না মিললে চালাবেন না।</p>
-        <pre><code>Get-FileHash .\Okkhor-*-x64.exe -Algorithm SHA256</code></pre>
+        <pre><code>Get-FileHash .\Okkhor-*-x64.* -Algorithm SHA256</code></pre>
         <a class="more" href="https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/SHA256SUMS-Windows.txt">SHA256SUMS-Windows.txt ↓</a>
         <p data-en="Save your work and exit any older copy from the tray. Start Okkhor, select an English keyboard in Windows and use F12 to switch languages. Try typing bang in Bangla mode.">লেখা রেখে ট্রে থেকে পুরোনো কপিটি বন্ধ করুন। অক্ষর চালিয়ে Windows-এ ইংরেজি কীবোর্ড রাখুন। F12 দিয়ে বাংলা চালু করে bang লিখে দেখুন।</p>
       </section>

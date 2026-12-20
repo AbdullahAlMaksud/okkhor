@@ -1,19 +1,21 @@
 #![cfg_attr(not(test), windows_subsystem = "windows")]
 #[cfg(windows)]
 mod lifecycle;
+#[cfg(not(windows))]
 mod mixed;
 #[cfg(windows)]
 mod opening;
 mod phonetic;
 #[cfg(windows)]
 mod toolbar;
+#[cfg(not(windows))]
+mod voice;
+#[cfg(windows)]
+#[path = "voice_client.rs"]
 mod voice;
 use okkhor_engine::*;
 use serde_json::{json, Value};
-use std::{
-    io::{Read, Write},
-    sync::Mutex,
-};
+use std::sync::Mutex;
 use tauri::{
     menu::{Menu, MenuItem},
     tray::TrayIconBuilder,
@@ -21,6 +23,7 @@ use tauri::{
 };
 use tauri_plugin_autostart::ManagerExt;
 type R<T> = Result<T, String>;
+#[cfg(not(windows))]
 static CLIENT: Mutex<Option<Voice>> = Mutex::new(None);
 fn err(e: impl ToString) -> String {
     e.to_string()
@@ -53,7 +56,7 @@ fn load_state(app: AppHandle, page: u8) -> R<Value> {
     let startup = (!cfg!(feature = "flatpak") && !portable)
         .then(|| app.autolaunch().is_enabled().unwrap_or(false));
     Ok(
-        json!({"cfg":settings(&db),"words":words,"model":voice::model().is_file(),"cli":voice::cli().is_file(),
+        json!({"cfg":settings(&db),"words":words,"model":voice::model().is_file(),"cli":voice::installed(),
         "gnomeSetup":phonetic::gnome_setup_available(),"startup":startup,"hasKey":page==1 && !cfg!(feature = "smoke") && voice::key().and_then(|k|k.get_password().map_err(err)).is_ok(),"mics":if page!=1 || cfg!(feature = "smoke") { vec![] } else { voice::devices() }}),
     )
 }
@@ -201,18 +204,15 @@ async fn dictate(app: AppHandle, action: String) -> R<Option<String>> {
         .await
         .map_err(err)?
 }
+#[cfg(windows)]
+fn voice_action(app: AppHandle, action: String) -> R<Option<String>> {
+    voice::action(app, action)
+}
+#[cfg(not(windows))]
 fn voice_action(_app: AppHandle, action: String) -> R<Option<String>> {
     let mut c = CLIENT.lock().unwrap_or_else(|e| e.into_inner());
     match action.as_str() {
         "start" => {
-            #[cfg(windows)]
-            {
-                static STARTED: std::sync::OnceLock<()> = std::sync::OnceLock::new();
-                if STARTED.get().is_none() {
-                    voice::serve(_app).map_err(err)?;
-                    let _ = STARTED.set(());
-                }
-            }
             *c = Some(Voice::start(&open().ok_or("Database")?).map_err(err)?);
         }
         "stop" => {
@@ -235,24 +235,32 @@ fn voice_action(_app: AppHandle, action: String) -> R<Option<String>> {
 }
 #[tauri::command]
 async fn download(app: AppHandle) -> R<()> {
-    tauri::async_runtime::spawn_blocking(move ||->R<()>{
-        use sha2::{Sha256,Digest};
-        if voice::model().exists(){return Ok(())}
-        let mut response=reqwest::blocking::Client::builder().timeout(std::time::Duration::from_secs(1800)).build().map_err(err)?
-            .get("https://huggingface.co/tastudioby0mf99/tas-bangla-whisper/resolve/main/ggml-bangla-small-q5.bin").send().and_then(|r|r.error_for_status()).map_err(err)?;
-        let mut dest=tempfile::NamedTempFile::new_in(folder()).map_err(err)?;
-        let mut hash=Sha256::new();let mut buf=[0;65536];let mut total=0;let mut last=0;
-        loop{
-            let n=response.read(&mut buf).map_err(err)?;if n==0{break}
-            total+=n;if total>175209680{return Err("Invalid model size".into())}
-            hash.update(&buf[..n]);dest.write_all(&buf[..n]).map_err(err)?;
-            let pct=total*100/175209680;if pct>last{let _=app.emit("progress",pct);last=pct;}
-        }
-        if format!("{:x}",hash.finalize())!=voice::HASH{return Err("মডেলের হ্যাশ মেলেনি".into())}
-        dest.persist_noclobber(voice::model()).map_err(err)?;
-        Ok(())
-    }).await.map_err(err)?
+    tauri::async_runtime::spawn_blocking(move || {
+        #[cfg(windows)]
+        return voice::download(&app);
+        #[cfg(not(windows))]
+        voice::download(|n| {
+            let _ = app.emit("progress", n);
+        })
+    })
+    .await
+    .map_err(err)?
 }
+
+#[tauri::command]
+fn voice_bundle_page() -> R<()> {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        std::process::Command::new("explorer.exe")
+            .arg("https://abdullahalmaksud.github.io/okkhor/download.html#windows")
+            .creation_flags(0x08000000)
+            .spawn()
+            .map_err(err)?;
+    }
+    Ok(())
+}
+
 #[tauri::command]
 fn editor_draft(window: tauri::WebviewWindow) -> String {
     #[cfg(windows)]
@@ -329,6 +337,9 @@ fn report_webview_error() {
 
 #[cfg(windows)]
 fn check_runtime() {
+    if std::env::args().any(|arg| arg == "--check-voice") {
+        std::process::exit(if voice::check() { 0 } else { 12 });
+    }
     if std::env::args().any(|arg| arg == "--check-package") {
         if tauri::webview_version().is_err() {
             std::process::exit(10);
@@ -339,7 +350,6 @@ fn check_runtime() {
             "OkkhorPhonetic.exe",
             "WebView2Loader.dll",
             "notices/jatiya.txt",
-            "whisper/whisper-cli.exe",
         ]
         .iter()
         .all(|file| dir.join(file).is_file());
@@ -404,6 +414,7 @@ fn main() {
             dictionary,
             dictate,
             download,
+            voice_bundle_page,
             show
         ])
         .setup(|app| {

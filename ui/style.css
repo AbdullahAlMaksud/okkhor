@@ -704,6 +704,82 @@ nav button {
   gap: 10px;
   font-size: 15px;
 }
+.voice-bundle { padding: 26px; font-size: 16px; line-height: 1.7; }
+.voice-bundle > svg { width: 32px; height: 32px; color: var(--accent); }
+.voice-bundle h2 { margin: 4px 0 8px; font-size: 24px; }
+.voice-bundle ol { padding-inline-start: 22px; color: var(--muted); }
+.voice-bundle li { margin-block: 9px; }
+.voice-bundle div { display: flex; flex-wrap: wrap; gap: 10px; }
+.map-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.map-controls .key-search {
+  flex: 1;
+  min-width: 0;
+}
+.map-controls input { min-width: 0; }
+.national-board {
+  margin-top: 18px;
+  padding: clamp(10px, 1.6vw, 20px);
+  container-type: inline-size;
+}
+.map-layers {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.map-layers button {
+  font-size: 14px;
+  padding: 6px 11px;
+  color: var(--muted);
+}
+.map-layers button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 650;
+}
+.map-rows { display: grid; gap: 6px; }
+.map-row {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 5px;
+}
+.map-row:nth-child(3) { margin-left: 3%; margin-right: -3%; }
+.map-row:nth-child(4) { margin-left: 7%; margin-right: -7%; }
+.map-row kbd {
+  padding: 4px 2px;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: 14px 1fr;
+  text-align: center;
+  line-height: 1.2;
+  background: var(--bg);
+  border-bottom-width: 3px;
+}
+.map-row small {
+  padding-left: 9%;
+  color: var(--muted);
+  font-size: 11px;
+  text-align: left;
+}
+.map-row b {
+  color: var(--accent);
+  font-size: clamp(16px, 3.2cqw, 23px);
+  font-weight: 600;
+  line-height: 1.45;
+  align-self: center;
+}
+.map-row kbd.unmapped { opacity: .47; border-bottom-width: 1px; }
+.map-row .joiner { font: 600 clamp(9px, 1.65cqw, 13px) sans-serif; }
+.map-hint { margin: 14px 0 0; color: var(--muted); font-size: 14px; }
+@container (max-width: 550px) {
+  .map-row { gap: 3px; }
+  .map-layers button { padding-inline: 8px; }
+}
+
 .key-map h2 {
   font-size: 17px;
   font-weight: 630;

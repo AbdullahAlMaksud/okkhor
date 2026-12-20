@@ -7,5 +7,5 @@ $libs=@("$Target\release\libokkhor_engine.a",'-lole32','-loleaut32','-luuid','-l
 if($LASTEXITCODE){throw 'Phonetic test build failed'}
 & "$Target\release\phonetic-test.exe"
 if($LASTEXITCODE){throw 'Phonetic test failed'}
-& g++ -std=c++17 -O2 -static -mwindows -municode native/windows/phonetic.cpp @libs -o "$OutDir\OkkhorPhonetic.exe"
+& g++ -std=c++17 -O2 -static -s -mwindows -municode native/windows/phonetic.cpp @libs -o "$OutDir\OkkhorPhonetic.exe"
 if($LASTEXITCODE){throw 'Phonetic input build failed'}

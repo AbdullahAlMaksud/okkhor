@@ -143,6 +143,41 @@
     await check(
       () => document.querySelector(".key-pair strong")?.textContent === "ক্ষ",
     );
+    const chooseMap = async (index) => {
+      const button = document.querySelectorAll(".map-controls button")[index];
+      button.click();
+      await check(() => button.getAttribute("aria-pressed") === "true");
+    };
+    await chooseMap(1);
+    await check(() => search.value === "" && document.querySelectorAll(".map-row kbd").length === 47);
+    for (const [i, symbol, expected] of [
+      [0, "j", "ক"], [1, "J", "খ"], [2, "f", "আ"], [3, "D", "ঈ"],
+      [4, "j", "ক্ষ"], [4, "[", "ZWNJ"], [4, "]", "ZWJ"],
+    ]) {
+      document.querySelectorAll(".map-layers button")[i].click();
+      await check(() => [...document.querySelectorAll(".map-row kbd")].some(
+        (key) => key.dataset.symbol === symbol && key.querySelector("b").textContent === expected,
+      ));
+    }
+    for (const [term, result] of [["jgN", "ক্ষ"], ["gfmd", "আমি"], ["AltGr+i", "জ্ঞ"]]) {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(search, term);
+      search.dispatchEvent(new Event("input", { bubbles: true }));
+      await check(() => document.querySelector(".key-pair strong")?.textContent === result);
+    }
+    nav[0].click();
+    await check(() => document.querySelector(".layout-select")?.value === "phonetic");
+    const activeLayout = document.querySelector(".layout-select");
+    activeLayout.value = "national";
+    activeLayout.dispatchEvent(new Event("change", { bubbles: true }));
+    await check(() => activeLayout.value === "national");
+    document.querySelector(".view-keymap").click();
+    await check(() => document.querySelector(".national-board"));
+    await chooseMap(0);
+    await check(() => !document.querySelector(".national-board"));
+    nav[0].click();
+    await check(() => document.querySelector(".layout-select")?.value === "national");
+    if (!document.querySelector("textarea").value.endsWith("আমার Zoom meeting"))
+      throw Error("Draft changed while browsing layouts");
     success = true;
   } catch (error) {
     message = String(error);

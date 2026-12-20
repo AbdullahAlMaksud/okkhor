@@ -2,6 +2,8 @@
 
 [The Sundarbans](opening.png) was created with the built-in ImageGen tool, transparent background enabled. The application renders [the title](title.png) separately using the existing Okkhor mark and Noto Serif Bengali Bold. To regenerate just the title run `node scripts/opening-title.mjs path/to/NotoSerifBengali-Bold.ttf`.
 
+The Windows binary embeds `opening-2x.png`, a 900 × 600 indexed PNG generated from the original with Sharp 0.34.5 using a 900 px width, 256 colours, 0.5 dithering and compression level 9. The title remains separate. The original PNG stays available for future exports.
+
 ## Native Windows toolbar
 
 The white, color and black toolbar variants use the existing marks and Noto Serif Bengali SemiBold. Run `node scripts/toolbar-art.mjs path/to/NotoSerifBengali-SemiBold.ttf` to regenerate them. Keep the 314 × 68 logical size and hit areas in `desktop/src/toolbar.rs` in sync with the artwork.

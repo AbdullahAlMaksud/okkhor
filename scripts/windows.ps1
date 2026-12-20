@@ -30,6 +30,7 @@ cargo build --release --locked --workspace
 Assert-BuildResult
 & "$PSScriptRoot\phonetic.ps1"
 Copy-Item "$tools\target\release\okkhor-desktop.exe" build\Okkhor.exe
+Copy-Item "$tools\target\release\okkhor-voice.exe" build\OkkhorVoice.exe
 Copy-Item "$tools\target\release\WebView2Loader.dll" build
 New-Item -ItemType Directory -Force build\notices | Out-Null
 Copy-Item node_modules\react\LICENSE build\notices\react.txt
@@ -59,3 +60,4 @@ if($Cuda){
     Install-WhisperRuntime 'whisper-cublas-12.4.0-bin-x64' '54A3C012E6C567E2E8BED874CDF49C55F018EC8D90BB5D5271568AA573291B2D' "$env:LOCALAPPDATA\Okkhor\cuda"
 }
 & "$PSScriptRoot\portable.ps1"
+& "$PSScriptRoot\windows-folder.ps1"

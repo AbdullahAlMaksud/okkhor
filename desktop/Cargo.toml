@@ -1,7 +1,12 @@
 [package]
 name = "okkhor-desktop"
-version = "0.5.0"
+version = "0.5.1"
 edition = "2021"
+default-run = "okkhor-desktop"
+
+[[bin]]
+name = "okkhor-voice"
+path = "src/voice_worker.rs"
 
 [features]
 smoke = ["okkhor-engine/smoke"]
