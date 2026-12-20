@@ -19,6 +19,7 @@
     "@resvg/resvg-js": "^2.6.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "harfbuzzjs": "^1.6.4",
     "typescript": "^5",
     "vite": "^7"
   }

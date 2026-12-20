@@ -76,7 +76,7 @@ fn image(s: Style, width: u32, height: u32) -> Option<Vec<u8>> {
         &canvas,
         width,
         height,
-        image::imageops::FilterType::Triangle,
+        image::imageops::FilterType::CatmullRom,
     );
     Some(opening::bgra(resized))
 }
@@ -382,6 +382,18 @@ fn native_toolbar_controls() {
             .unwrap();
             assert_eq!(pixels.len(), 314 * 68 * 4);
             assert_eq!(pixels[3], 0);
+            // Ensure the বাংলা label still spans its segment at 100% DPI.
+            // An unshaped or missing run collapses into the center of the switch.
+            let pixel = |x: usize, y: usize| &pixels[(y * 314 + x) * 4..][..3];
+            let bg = pixel(108, 21);
+            for edge in [91, 124] {
+                assert!((24..41).any(|y| {
+                    pixel(edge, y)
+                        .iter()
+                        .zip(bg)
+                        .any(|(a, b)| a.abs_diff(*b) > 65)
+                }));
+            }
         }
     }
     use Action::*;

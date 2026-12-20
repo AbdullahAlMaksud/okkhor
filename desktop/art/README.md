@@ -6,7 +6,7 @@ The Windows binary embeds `opening-2x.png`, a 900 × 600 indexed PNG generated f
 
 ## Native Windows toolbar
 
-The white, color and black toolbar variants use the existing marks and Noto Serif Bengali SemiBold. Run `node scripts/toolbar-art.mjs path/to/NotoSerifBengali-SemiBold.ttf` to regenerate them. Keep the 314 × 68 logical size and hit areas in `desktop/src/toolbar.rs` in sync with the artwork.
+The white, color and black toolbar variants use the existing marks and Noto Serif Bengali SemiBold. The generator uses HarfBuzz at build time to position Bengali glyphs before exporting the six images. Run `node scripts/toolbar-art.mjs path/to/NotoSerifBengali-SemiBold.ttf` to regenerate them. Keep the 314 × 68 logical size and hit areas in `desktop/src/toolbar.rs` in sync with the artwork.
 
 ## Illustration prompt
 

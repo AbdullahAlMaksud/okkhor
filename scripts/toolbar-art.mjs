@@ -1,8 +1,37 @@
 // Optional regeneration. Commit the PNGs so building never needs local fonts.
+import * as hb from "harfbuzzjs";
 import { Resvg } from "@resvg/resvg-js";
 import { readFileSync, writeFileSync } from "node:fs";
 const font = process.argv[2];
 if (!font) throw Error("Pass NotoSerifBengali-SemiBold.ttf");
+// Shape the entire word before rasterization. Splitting the Bengali marks
+// into independent SVG text runs can collapse the anusvara into the next glyph.
+const bytes = readFileSync(font);
+const face = new hb.Face(new hb.Blob(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)));
+const typeface = new hb.Font(face);
+function label(text, center, size, color, maxWidth) {
+  const buffer = new hb.Buffer();
+  buffer.addText(text);
+  buffer.guessSegmentProperties();
+  hb.shape(typeface, buffer);
+  const positions = buffer.getGlyphPositions();
+  let x = 0, top = -Infinity, bottom = Infinity;
+  const paths = buffer.getGlyphInfos().map(({ codepoint: id }, i) => {
+    if (!id) throw Error("Missing glyph in " + text);
+    const { xAdvance, xOffset, yOffset } = positions[i];
+    const { yBearing, height } = typeface.glyphExtents(id);
+    top = Math.max(top, yOffset + yBearing);
+    bottom = Math.min(bottom, yOffset + yBearing + height);
+    const path = `<path transform="translate(${x + xOffset} ${yOffset})" d="${typeface.glyphToPath(id)}"/>`;
+    x += xAdvance;
+    return path;
+  });
+  const scale = size / face.upem;
+  if (x * scale > maxWidth || (top - bottom) * scale > 22) throw Error("Label too large: " + text);
+  const left = center - x * scale / 2;
+  const baseline = Math.round(32.5 + (top + bottom) * scale / 2);
+  return `<g fill="${color}" transform="translate(${left} ${baseline}) scale(${scale} ${-scale})">${paths.join("")}</g>`;
+}
 const palette = {
   white: ["#ffffff","#c3d9d0","#e8f0ed","#ffffff","#086852","#526b64","#def5eb"],
   color: ["url(#pastel)","#d5ceee","#dbd7f6","#ffffff","#5234b4","#544590","#ffffff"],
@@ -23,10 +52,8 @@ for (const [theme, [bg, line, track, active, accent, ink, mic]] of Object.entrie
     <g transform="translate(31 14) scale(.375)">${logo}</g>
     <rect x="76" y="14" width="104" height="37" rx="12" fill="${track}"/>
     <rect x="${bn?79:137}" y="17" width="${bn?58:40}" height="31" rx="10" fill="${active}"/>
-    <g font-family="Noto Serif Bengali" text-anchor="middle" font-weight="600">
-      <text x="108" y="38" font-size="16" fill="${bn?accent:ink}">বাংলা</text>
-      <text x="157" y="37" font-size="13" fill="${bn?ink:accent}">EN</text>
-    </g>
+    ${label("বাংলা", 108, 20, bn ? accent : ink, 48)}
+    ${label("EN", 157, 14, bn ? ink : accent, 32)}
     <path d="M190 22v21" stroke="${line}"/>
     <rect x="200" y="15" width="34" height="35" rx="11" fill="${mic}"/>
     <g stroke="${accent}" stroke-width="1.8" fill="none" stroke-linecap="round">
@@ -35,7 +62,7 @@ for (const [theme, [bg, line, track, active, accent, ink, mic]] of Object.entrie
       <path d="M243 28h4m6 0h7m-17 9h8m6 0h3m19-5h12"/>
       <circle cx="250" cy="28" r="3"/><circle cx="254" cy="37" r="3"/>
     </g></svg>`;
-    const image = new Resvg(svg, {font:{loadSystemFonts:false,fontFiles:[font]}}).render();
+    const image = new Resvg(svg, {font:{loadSystemFonts:false}}).render();
     writeFileSync(new URL(`../desktop/art/${theme}-${name}.png`, import.meta.url), image.asPng());
   }
 }

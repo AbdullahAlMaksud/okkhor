@@ -3,6 +3,7 @@
 ## 0.5.1 · Smaller Windows keyboard and optional Okkhor Voice
 
 - Browse the National and Phonetic key maps in the editor. Explore Shift, g combinations and AltGr without changing the active keyboard.
+- Fix overlapping letters in the Windows toolbar's বাংলা label and enlarge it across all three themes.
 - Reduce Windows package sizes with stripped helper symbols and a compressed transparent Sundarbans splash.
 - Install **Okkhor Voice** separately for offline or cloud dictation. One add-on works across all Windows keyboard packages. Existing offline models and dictionary entries stay in the user profile.
 - Add a Windows Folder ZIP for one-time extraction. The single-file Portable launcher still supports `/TRAY`.
