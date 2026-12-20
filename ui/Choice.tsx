@@ -8,6 +8,7 @@ type ChoiceProps<T extends string | number> = {
   options: { value: T; label: string }[];
   onChange: (value: T) => void;
   shortcut?: boolean;
+  layout?: boolean;
 };
 
 export function Choice<T extends string | number>({
@@ -16,6 +17,7 @@ export function Choice<T extends string | number>({
   options,
   onChange,
   shortcut,
+  layout,
 }: ChoiceProps<T>) {
   const id = useId(),
     trigger = useRef<HTMLButtonElement>(null),
@@ -43,12 +45,13 @@ export function Choice<T extends string | number>({
       panel.style.maxHeight = Math.min(260, up ? above : below) + "px";
       panel.style.top =
         (up ? r.top - panel.offsetHeight - 6 : r.bottom + 6) + "px";
-      panel.style.left = Math.max(8, r.right - panel.offsetWidth) + "px";
+      const left = layout ? r.left : r.right - panel.offsetWidth;
+      panel.style.left = Math.max(8, Math.min(left, innerWidth - panel.offsetWidth - 8)) + "px";
     }
     place();
     window.addEventListener("resize", place);
     return () => window.removeEventListener("resize", place);
-  }, [opened, options.length]);
+  }, [opened, options.length, layout]);
   useLayoutEffect(() => {
     if (cursor !== null)
       list.current?.children[cursor]?.scrollIntoView({ block: "nearest" });
@@ -70,7 +73,7 @@ export function Choice<T extends string | number>({
     };
   }, [opened]);
   const content = (name: string) =>
-    shortcut ? (
+    layout ? <span>{name}</span> : shortcut ? (
       <span className="chord">
         {name.split(" + ").map((key, i) => (
           <span key={key}>
@@ -89,7 +92,8 @@ export function Choice<T extends string | number>({
     <>
       <button
         ref={trigger}
-        className="choice"
+        className={layout ? "choice layout-select" : "choice"}
+        value={value}
         type="button"
         role="combobox"
         aria-label={label}
@@ -138,7 +142,7 @@ export function Choice<T extends string | number>({
           <div
             ref={list}
             id={id}
-            className={"choice-list" + (shortcut ? "" : " devices")}
+            className={"choice-list" + (layout ? " layouts" : shortcut ? "" : " devices")}
             role="listbox"
             aria-label={label}
             onMouseDown={(e) => e.preventDefault()}

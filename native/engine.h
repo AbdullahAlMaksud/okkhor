@@ -11,6 +11,7 @@ bool ok_pending(Input *);
 bool ok_recording(Input *);
 const char *ok_preedit(Input *);
 bool ok_dark(Input *);
+bool ok_vertical_suggestions(Input *);
 const char *ok_candidate(Input *, std::size_t index);
 std::size_t ok_selected(Input *);
 bool ok_select(Input *, std::size_t index);

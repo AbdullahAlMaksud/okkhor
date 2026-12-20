@@ -92,7 +92,8 @@ export function KeyMap({ initialNational }: { initialNational: boolean }) {
       title,
       items: items.filter(
         ([keys, bn]) => keys.includes(q) || bn.normalize().includes(q) ||
-          (national && visible(bn).normalize().includes(q)),
+          (national && visible(bn).normalize().includes(q)) ||
+          (!national && keys === ",," && "হসন্ত".includes(q)),
       ),
     }))
     .filter((group) => group.items.length);
@@ -136,7 +137,7 @@ export function KeyMap({ initialNational }: { initialNational: boolean }) {
           <section className="key-grid">
             {items.map(([keys, bn]) => (
               <div className="key-pair" key={keys}>
-                <strong>{national ? visible(bn) : bn}</strong>
+                <strong>{national || keys === ",," ? visible(bn) : bn}</strong>
                 <kbd>{keys}</kbd>
               </div>
             ))}

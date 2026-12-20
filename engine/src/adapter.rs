@@ -109,7 +109,8 @@ impl Input {
             }
             return true;
         }
-        let active = !self.words.is_empty();
+        let comma = self.raw == ",";
+        let active = !self.words.is_empty() || comma;
         let printable = (32..127).contains(&k);
         let ch = k as u8 as char;
         let word = printable && (ch.is_ascii_alphanumeric() || "^:~".contains(ch) || k == 96);
@@ -119,11 +120,41 @@ impl Input {
             || (self.cfg.bangla
                 && (word
                     || (active && (printable || matches!(k, 8 | 13 | 27 | 256 | 257 | 260)))
-                    || k == 46));
+                    || matches!(k, 44 | 46)));
         if !apply || !eat {
             return eat;
         }
         self.commit = CString::default();
+        // A single comma is visible preedit, never a candidate or a learned word.
+        // Only replace our own comma, never punctuation from the surrounding text.
+        if k == 44 {
+            if comma {
+                self.clear();
+                self.commit = CString::new("্").unwrap();
+            } else {
+                if active {
+                    self.choose("");
+                }
+                self.raw.push(',');
+                self.preedit = CString::new(",").unwrap();
+            }
+            return true;
+        }
+        if comma {
+            self.clear();
+            if matches!(k, 8 | 27) {
+                return true;
+            }
+            let mut text = String::from(",");
+            if printable && !word {
+                text.push(if k == 46 { '।' } else { ch });
+            }
+            self.commit = CString::new(text).unwrap();
+            if !word && !matches!(k, 258 | 259) {
+                return true;
+            }
+        }
+        let active = !self.words.is_empty();
         if k == 258 {
             if active {
                 self.choose("")
@@ -236,7 +267,7 @@ pub extern "C" fn ok_mode(i: &mut Input) -> i32 {
 }
 #[no_mangle]
 pub extern "C" fn ok_pending(i: &Input) -> bool {
-    i.national.pending || !i.words.is_empty()
+    i.national.pending || !i.words.is_empty() || i.raw == ","
 }
 #[no_mangle]
 pub extern "C" fn ok_recording(i: &Input) -> bool {
@@ -272,6 +303,10 @@ pub extern "C" fn ok_select(i: &mut Input, index: usize) -> bool {
 #[no_mangle]
 pub extern "C" fn ok_preedit(i: &Input) -> *const c_char {
     i.preedit.as_ptr()
+}
+#[no_mangle]
+pub extern "C" fn ok_vertical_suggestions(i: &Input) -> bool {
+    i.cfg.vertical_suggestions
 }
 #[no_mangle]
 pub extern "C" fn ok_dark(i: &Input) -> bool {
@@ -322,6 +357,33 @@ pub extern "C" fn ok_poll(i: &mut Input) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn phonetic_commas() {
+        for (keys, expected) in [
+            ("k,", "ক,"),
+            ("k,,", "ক্"),
+            ("k,,k", "ক্ক"),
+            (",,", "্"),
+            ("k,a", "ক,আ"),
+            ("k, ", "ক, "),
+            (",.", ",।"),
+            (",\x08", ""),
+            (",\x1b", ""),
+            (",,,", "্,"),
+            ("ka", "কা"),
+            ("ke", "কে"),
+        ] {
+            let mut i = Input::new(None);
+            let mut result = String::new();
+            for k in keys.bytes() {
+                assert!(i.key(k.into(), false));
+                assert!(i.key(k.into(), true));
+                result.push_str(i.commit.to_str().unwrap());
+            }
+            result.push_str(i.preedit.to_str().unwrap());
+            assert_eq!(result, expected, "{keys}");
+        }
+    }
     #[test]
     fn candidate_selection() {
         let mut i = Input::new(None);

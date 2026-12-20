@@ -61,6 +61,7 @@ struct Target {
   RECT bounds{};
   unsigned version = 0;
   ULONGLONG checked = 0;
+  bool addressBar = false;
 };
 SRWLOCK accessLock = SRWLOCK_INIT;
 Target allowed, composing;
@@ -112,6 +113,16 @@ bool editable(IUIAutomationElement *field, RECT &box, bool hasCaret) {
     return true;
   return writable || (kind == UIA_DocumentControlTypeId && hasCaret);
 }
+// Chromium can re-announce accessibility focus when address suggestions open.
+// Only the UIA worker queries the field class, never the keyboard callback.
+bool addressField(IUIAutomationElement *field) {
+  BSTR name = nullptr;
+  if (FAILED(field->get_CurrentClassName(&name)) || !name)
+    return false;
+  const bool result = !wcscmp(name, L"OmniboxViewViews");
+  SysFreeString(name);
+  return result;
+}
 #include "range.h"
 void publish(Target t) {
   AcquireSRWLockExclusive(&accessLock);
@@ -143,6 +154,8 @@ DWORD WINAPI checkFocus(void *) {
         bool caret = GetGUIThreadInfo(0, &gui) && gui.hwndCaret;
         ok = SUCCEEDED(uia->GetFocusedElement(&focused)) &&
              editable(focused, t.bounds, caret);
+        if (ok)
+          t.addressBar = addressField(focused);
         if (focused)
           focused->Release();
       }
@@ -172,11 +185,14 @@ bool current(Target &t) {
   return true;
 }
 bool same(const Target &a, const Target &b) {
-  return a.root == b.root && a.focus == b.focus && a.version == b.version;
+  return a.root == b.root && a.focus == b.focus && a.version == b.version &&
+         a.addressBar == b.addressBar;
 }
 std::wstring wide(const char *utf8);
 #include "inline.h"
+ULONGLONG recheckUntil = 0;
 void reset() {
+  recheckUntil = 0;
   draft.clear();
   editEnd = -1;
   composing = {};
@@ -184,8 +200,19 @@ void reset() {
   if (panel && IsWindowVisible(panel))
     ShowWindow(panel, SW_HIDE);
 }
-void CALLBACK changed(HWINEVENTHOOK, DWORD, HWND, LONG, LONG, DWORD, DWORD) {
-  ++generation;
+void CALLBACK changed(HWINEVENTHOOK, DWORD event, HWND window, LONG object,
+                      LONG, DWORD, DWORD) {
+  const auto version = ++generation;
+  if (event == EVENT_OBJECT_FOCUS && object == OBJID_CLIENT && window &&
+      window == composing.root && composing.addressBar && ok_pending(engine)) {
+    // Invalidate the old target immediately. Keep the composition only if a
+    // fresh editable-field check confirms the same omnibox and native focus.
+    composing.version = version;
+    recheckUntil = GetTickCount64() + 150;
+    if (replace_range::wake)
+      SetEvent(replace_range::wake);
+    return;
+  }
   reset();
 }
 std::wstring wide(const char *utf8) {
@@ -215,7 +242,8 @@ void display(const Target &t) {
   }
   MONITORINFO m{sizeof(m)};
   GetMonitorInfoW(MonitorFromPoint(pos, MONITOR_DEFAULTTONEAREST), &m);
-  candidate_panel::show(panel, pos, m.rcWork, label, ok_dark(engine));
+  candidate_panel::show(panel, pos, m.rcWork, label, ok_dark(engine),
+                        ok_vertical_suggestions(engine));
 }
 
 void loadMode() {
@@ -427,8 +455,13 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR args, int) {
         loadMode();
         if (ok_pending(engine)) {
           Target t;
-          if (!current(t) || !same(t, composing))
+          if (current(t)) {
+            recheckUntil = 0;
+            if (!same(t, composing))
+              reset();
+          } else if (GetTickCount64() >= recheckUntil) {
             reset();
+          }
         }
       }
       TranslateMessage(&m);

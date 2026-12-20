@@ -1,8 +1,8 @@
 import { Resvg } from "@resvg/resvg-js";
 import { readFileSync, writeFileSync } from "node:fs";
+const logo = readFileSync(new URL("../ui/okkhor.svg", import.meta.url), "utf8");
 
 // NSIS Modern UI uses a 164 x 314 sidebar in 24-bit Windows BMP format.
-const logo = readFileSync(new URL("../ui/okkhor.svg", import.meta.url), "utf8");
 const sidebar = `<svg xmlns="http://www.w3.org/2000/svg" width="164" height="314">
   <defs>
     <linearGradient id="panel" x2="0.4" y2="1">
@@ -16,7 +16,7 @@ const sidebar = `<svg xmlns="http://www.w3.org/2000/svg" width="164" height="314
   <path fill="#007567" d="M0 271 Q54 286 114 233 T180 211 V314 H0Z"/>
   <path fill="#004750" d="M0 295 Q69 307 129 260 T180 254 V314 H0Z"/>
 </svg>`;
-const { pixels, width, height } = new Resvg(sidebar).render();
+const { pixels, width, height } = new Resvg(sidebar, { font: { loadSystemFonts: false } }).render();
 const stride = (width * 3 + 3) & ~3;
 const bmp = Buffer.alloc(54 + height * stride);
 bmp.write("BM");

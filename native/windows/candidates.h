@@ -6,6 +6,7 @@ struct Item {
   std::wstring word;
   bool selected;
   int width;
+  RECT bounds{};
 };
 static std::vector<Item> row;
 static bool dark;
@@ -41,9 +42,8 @@ inline LRESULT CALLBACK paint(HWND w, UINT m, WPARAM wp, LPARAM lp) {
   DeleteObject(line);
   InflateRect(&box, -1, -1);
   shape(dc, box, px(21), dark ? RGB(21, 41, 38) : RGB(252, 255, 253));
-  int x = px(6);
   for (auto &it : row) {
-    RECT r{x, px(6), x + it.width, box.bottom - px(5)};
+    RECT r = it.bounds;
     if (it.selected)
       shape(dc, r, px(15), dark ? RGB(120, 227, 191) : RGB(6, 115, 91));
     SetTextColor(dc, it.selected
@@ -52,7 +52,6 @@ inline LRESULT CALLBACK paint(HWND w, UINT m, WPARAM wp, LPARAM lp) {
     DrawTextW(dc, it.word.c_str(), -1, &r,
               DT_SINGLELINE | DT_VCENTER | DT_CENTER | DT_NOPREFIX |
                   DT_END_ELLIPSIS);
-    x += it.width + px(3);
   }
   BitBlt(output, 0, 0, box.right + 1, box.bottom + 1, dc, 0, 0, SRCCOPY);
   SelectObject(dc, old);
@@ -81,12 +80,8 @@ inline HWND create(HINSTANCE instance) {
                          c.lpszClassName, L"", WS_POPUP, 0, 0, 0, 0, nullptr,
                          nullptr, instance, nullptr);
 }
-inline void show(HWND w, POINT pos, RECT work, const std::wstring &label,
-                 bool useDark) {
-  dark = useDark;
+inline SIZE layout(HDC dc, RECT work, const std::wstring &label, bool vertical) {
   row.clear();
-  auto dc = GetDC(w);
-  auto previous = SelectObject(dc, face);
   const int maxWidth = std::min(px(680), int(work.right - work.left));
   int width = px(12);
   for (size_t i = 0; i < label.size();) {
@@ -99,13 +94,16 @@ inline void show(HWND w, POINT pos, RECT work, const std::wstring &label,
     SIZE sz{};
     GetTextExtentPoint32W(dc, word.data(), int(word.size()), &sz);
     int span = std::min(int(sz.cx) + px(23), maxWidth - px(15));
-    if (selected) {
+    if (vertical) {
+      row.push_back({word, selected, span});
+      width = std::max(width, span + px(12));
+    } else if (selected) {
       while (!row.empty() && width + span > maxWidth) {
         width -= row.front().width + px(3);
         row.erase(row.begin());
       }
     }
-    if (width + span <= maxWidth) {
+    if (!vertical && width + span <= maxWidth) {
       row.push_back({word, selected, span});
       width += span + px(3);
     }
@@ -113,10 +111,33 @@ inline void show(HWND w, POINT pos, RECT work, const std::wstring &label,
       break;
     i = j + 2;
   }
+  const int count = vertical ? int(row.size()) : 1;
+  const int height = std::min(px(12) + count * px(33) + (count - 1) * px(3),
+                              int(work.bottom - work.top));
+  if (!vertical)
+    width -= px(3);
+  int x = px(6), y = px(6);
+  const int step = (height - px(12) + px(3)) / std::max(1, count);
+  for (auto &it : row) {
+    it.bounds = {x, y, vertical ? width - px(6) : x + it.width, y + step - px(3)};
+    if (vertical)
+      y += step;
+    else
+      x += it.width + px(3);
+  }
+  return {width, height};
+}
+inline void show(HWND w, POINT pos, RECT work, const std::wstring &label,
+                 bool useDark, bool vertical) {
+  if (work.right - work.left < px(24) || work.bottom - work.top < px(45))
+    return;
+  dark = useDark;
+  auto dc = GetDC(w);
+  auto previous = SelectObject(dc, face);
+  const SIZE size = layout(dc, work, label, vertical);
   SelectObject(dc, previous);
   ReleaseDC(w, dc);
-  width -= px(3);
-  int h = px(45);
+  int width = size.cx, h = size.cy;
   if (pos.y + h > work.bottom)
     pos.y -= h + px(36);
   RECT old{};

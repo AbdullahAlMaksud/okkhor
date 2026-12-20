@@ -146,7 +146,15 @@ fn configure(app: AppHandle, cfg: Settings) -> R<()> {
     save(&open().ok_or("ডেটাবেস খোলা যায়নি")?, &cfg).map_err(err)?;
     #[cfg(not(windows))]
     if let Some(bar) = app.get_webview_window("bar") {
-        if cfg.bar { bar.show() } else { bar.hide() }.map_err(err)?;
+        if cfg.bar {
+            let (width, height) = cfg.bar_size.dimensions();
+            bar.set_size(tauri::LogicalSize::new(width, height))
+                .map_err(err)?;
+            bar.show()
+        } else {
+            bar.hide()
+        }
+        .map_err(err)?;
     }
     sync_tray(&app, cfg.bangla);
     app.emit("config", &cfg).map_err(err)
@@ -245,6 +253,48 @@ async fn download(app: AppHandle) -> R<()> {
     })
     .await
     .map_err(err)?
+}
+
+#[tauri::command]
+async fn about_link(target: String) -> R<()> {
+    let url = match target.as_str() {
+        "website" => "https://abdullahalmaksud.com/",
+        "contact" => "mailto:maksud.workspace@gmail.com",
+        "flowcopy" => "https://abdullahalmaksud.github.io/flowcopy/",
+        _ => return Err("অজানা লিংক".into()),
+    };
+    #[cfg(windows)]
+    {
+        let opened = tauri::async_runtime::spawn_blocking(move || {
+            use std::ptr::{null, null_mut};
+            use windows_sys::Win32::UI::{
+                Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL,
+            };
+            let uri: Vec<_> = url.encode_utf16().chain([0]).collect();
+            unsafe {
+                ShellExecuteW(
+                    null_mut(),
+                    null(),
+                    uri.as_ptr(),
+                    null(),
+                    null(),
+                    SW_SHOWNORMAL,
+                ) as isize
+                    > 32
+            }
+        })
+        .await
+        .map_err(err)?;
+        if !opened {
+            return Err("লিংক খুলতে উপযুক্ত অ্যাপ পাওয়া যায়নি।".into());
+        }
+    }
+    #[cfg(not(windows))]
+    std::process::Command::new("xdg-open")
+        .arg(url)
+        .spawn()
+        .map_err(err)?;
+    Ok(())
 }
 
 #[tauri::command]
@@ -415,6 +465,7 @@ fn main() {
             dictate,
             download,
             voice_bundle_page,
+            about_link,
             show
         ])
         .setup(|app| {
@@ -452,6 +503,8 @@ fn main() {
                     bar.default_vbox()?.set_size_request(-1, 1);
                 }
                 if !cfg!(feature = "smoke") && cfg.bar {
+                    let (width, height) = cfg.bar_size.dimensions();
+                    bar.set_size(tauri::LogicalSize::new(width, height))?;
                     bar.show()?;
                 }
                 if let Err(e) = voice::serve(app.handle().clone()) {

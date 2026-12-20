@@ -35,6 +35,25 @@ pub fn folder() -> PathBuf {
         .join("Okkhor")
 }
 
+#[derive(Clone, Copy, Serialize, Deserialize, Debug, Default, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum BarSize {
+    Compact,
+    Small,
+    #[default]
+    #[serde(other)]
+    Normal,
+}
+impl BarSize {
+    pub fn dimensions(self) -> (i32, i32) {
+        match self {
+            Self::Compact => (248, 54),
+            Self::Small => (280, 61),
+            Self::Normal => (314, 68),
+        }
+    }
+}
+
 #[derive(Clone, Serialize, Deserialize, Debug)]
 #[serde(default)]
 pub struct Settings {
@@ -47,6 +66,8 @@ pub struct Settings {
     pub color: bool,
     pub mic: String,
     pub bar: bool,
+    pub bar_size: BarSize,
+    pub vertical_suggestions: bool,
     pub toggle: i32,
     pub voice: i32,
     pub gpu: bool,
@@ -64,6 +85,8 @@ impl Default for Settings {
             color: false,
             mic: String::new(),
             bar: false,
+            bar_size: BarSize::Normal,
+            vertical_suggestions: false,
             toggle: 112 + 11,
             voice: 768 + 32,
             gpu: true,
@@ -122,7 +145,15 @@ pub fn candidates(db: Option<&Connection>, raw: &str) -> Vec<String> {
             result.push(word);
         }
     }
-    let literal = AVRO.convert(raw);
+    let literal = if raw.contains(",,") {
+        // The keyboard shortcut inserts the joinable virama without a trailing ZWNJ.
+        raw.split(",,")
+            .map(|part| AVRO.convert(part))
+            .collect::<Vec<_>>()
+            .join("্")
+    } else {
+        AVRO.convert(raw)
+    };
     if !literal.is_empty() && !result.contains(&literal) {
         result.push(literal.clone());
     }
@@ -145,6 +176,29 @@ pub fn candidates(db: Option<&Connection>, raw: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn toolbar_preferences() {
+        let db = init(Connection::open_in_memory().unwrap()).unwrap();
+        for legacy in [r#"{"bar":true}"#, r#"{"bar":true,"bar_size":"unknown"}"#] {
+            db.execute(
+                "INSERT OR REPLACE INTO pref VALUES ('settings',?)",
+                [legacy],
+            )
+            .unwrap();
+            let cfg = settings(&db);
+            assert!(cfg.bar);
+            assert!(!cfg.vertical_suggestions);
+            assert_eq!(cfg.bar_size, BarSize::Normal);
+        }
+        let mut cfg = settings(&db);
+        cfg.vertical_suggestions = true;
+        for size in [BarSize::Compact, BarSize::Small, BarSize::Normal] {
+            cfg.bar_size = size;
+            save(&db, &cfg).unwrap();
+            assert_eq!(settings(&db).bar_size, size);
+            assert!(settings(&db).vertical_suggestions);
+        }
+    }
     #[test]
     fn phrase() {
         let p = Parser::new_phonetic();

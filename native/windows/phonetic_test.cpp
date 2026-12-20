@@ -5,6 +5,26 @@
 #include <cassert>
 extern "C" Input *ok_preview();
 int main() {
+  // Exercise both popup layouts without displaying a window or installing hooks.
+  {
+    using namespace candidate_panel;
+    HDC dc = GetDC(nullptr);
+    RECT work{0, 0, 800, 600};
+    const auto words = L"আমি  【আমার】  ami";
+    const auto horizontal = layout(dc, work, words, false);
+    assert(row.size() == 3 && row[1].selected && horizontal.cy == 45);
+    assert(row[0].bounds.right < row[1].bounds.left);
+    const auto vertical = layout(dc, work, words, true);
+    assert(row.size() == 3 && row[1].selected && vertical.cy > horizontal.cy);
+    assert(row[0].bounds.right == row[1].bounds.right);
+    assert(row[0].bounds.bottom < row[1].bounds.top);
+    assert(row[2].bounds.bottom < vertical.cy);
+    work.right = 100;
+    work.bottom = 80;
+    const auto tiny = layout(dc, work, words, true);
+    assert(tiny.cx <= 100 && tiny.cy <= 80 && row[2].bounds.bottom < tiny.cy);
+    ReleaseDC(nullptr, dc);
+  }
   FocusWatch health;
   for (unsigned tick = 0; tick < 119; ++tick)
     assert(!health.stalled(0));
@@ -23,6 +43,34 @@ int main() {
       assert(apply(first, towupper(c), false, false));
     }
   };
+  for (const auto vowel : {L'A', L'E'}) {
+    Target bar = first;
+    bar.root = reinterpret_cast<HWND>(1);
+    bar.addressBar = true;
+    bar.version = generation;
+    assert(apply(bar, 'K', false, false));
+    changed(nullptr, EVENT_OBJECT_FOCUS, bar.root, OBJID_CLIENT, -42, 0, 0);
+    assert(!same(bar, composing));
+    bar.version = generation;
+    assert(same(bar, composing));
+    assert(apply(bar, vowel, false, false));
+    assert(testOutput == (vowel == 'A' ? L"কা" : L"কে"));
+    auto other = bar;
+    other.addressBar = false;
+    assert(!same(other, composing));
+    changed(nullptr, EVENT_SYSTEM_FOREGROUND, bar.root, 0, 0, 0, 0);
+    assert(!ok_pending(engine));
+    testOutput.clear();
+  }
+  type("k");
+  assert(apply(first, VK_OEM_COMMA, false, false));
+  assert(testOutput == L"ক,");
+  assert(apply(first, VK_OEM_COMMA, false, false));
+  assert(testOutput == L"ক্");
+  type("k");
+  assert(testOutput == L"ক্ক");
+  reset();
+  testOutput.clear();
   type("a");
   assert(testOutput == L"আ");
   type("m");

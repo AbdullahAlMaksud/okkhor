@@ -27,6 +27,7 @@ import {
   LoaderCircle,
   Palette,
   Grid2X2,
+  Info as InfoIcon,
   Sun,
   Moon,
 } from "lucide-react";
@@ -36,6 +37,7 @@ import { Choice } from "./Choice";
 import "./style.css";
 import "./choice.css";
 const englishLogo = new URL("./english.svg", import.meta.url).href;
+import { About, WindowControls } from "./DesktopChrome";
 import { KeyMap } from "./KeyMap";
 const logo = new URL("./okkhor.svg", import.meta.url).href;
 
@@ -49,6 +51,8 @@ type Config = {
   color: boolean;
   mic: string;
   bar: boolean;
+  bar_size: "compact" | "small" | "normal";
+  vertical_suggestions: boolean;
   toggle: number;
   voice: number;
   gpu: boolean;
@@ -70,6 +74,12 @@ const tabs = [
   ["অভিধান", BookOpen],
   ["সেটিংস", Settings2],
   ["কী-ম্যাপ", Grid2X2],
+  ["অক্ষর সম্পর্কে", InfoIcon],
+] as const;
+const barSizes = [
+  ["compact", "কম্প্যাক্ট"],
+  ["small", "স্মল"],
+  ["normal", "নরমাল"],
 ] as const;
 const shortcuts: Record<number, string> = {
   123: "F12",
@@ -446,6 +456,17 @@ function App() {
     e.preventDefault();
     queue(async (ticket) => {
       const { raw, words, pos } = buffer.current;
+      if (k === ",") {
+        if (raw === ",") {
+          paint("্");
+          clearDraft();
+        } else {
+          commit();
+          update(",", []);
+        }
+        return;
+      }
+      if (raw === "," && k.length === 1) commit();
       if (k === "Escape") {
         update("", []);
         return;
@@ -600,7 +621,8 @@ function App() {
       .catch(notice);
   };
   return (
-    <div className={linux ? "shell linux" : "shell"}>
+    <div className={linux ? "shell linux" : "shell windows"}>
+      {!linux && <WindowControls onError={notice} />}
       <aside>
         <div className="brand">
           <img className="app-logo" src={logo} alt="" draggable={false} />
@@ -652,6 +674,7 @@ function App() {
                   "পছন্দের বানান পরের বার সবার আগে দেখাবে।",
                   "নিজের মতো করে কীবোর্ড সাজান।",
                   "ফোনেটিক ও জাতীয় লেআউটে কোন কী দিয়ে কী লিখবেন দেখুন।",
+                  "সংস্করণ, নির্মাতা ও যোগাযোগ",
                 ][page]
               }
             </p>
@@ -680,19 +703,20 @@ function App() {
               <div className="top">
                 <span>
                   <Feather />
-                  <select
-                    className="layout-select"
-                    aria-label="বাংলা কীবোর্ড লেআউট"
+                  <Choice
+                    layout
+                    label="বাংলা কীবোর্ড লেআউট"
                     value={c.national ? "national" : "phonetic"}
-                    onChange={(e) => {
+                    options={[
+                      { value: "phonetic", label: "ফোনেটিক" },
+                      { value: "national", label: "জাতীয়" },
+                    ]}
+                    onChange={(value) => {
                       finish();
-                      edit({ national: e.target.value === "national", bangla: true });
+                      edit({ national: value === "national", bangla: true });
                       pad.current?.focus();
                     }}
-                  >
-                    <option value="phonetic">ফোনেটিক</option>
-                    <option value="national">জাতীয়</option>
-                  </select>
+                  />
                   <button
                     className="view-keymap"
                     title="নির্বাচিত লেআউটের কী-ম্যাপ দেখুন"
@@ -739,8 +763,8 @@ function App() {
                 onMouseDown={finish}
                 onBlur={finish}
               />
-              <div className="suggestions" role="group" aria-label="বানানের সাজেশন">
-                {raw ? (
+              <div className={c.vertical_suggestions ? "suggestions vertical" : "suggestions"} role="group" aria-label="বানানের সাজেশন">
+                {choices.length > 0 ? (
                   choices.map((w, i) => (
                     <button
                       ref={i === selected ? activeChoice : null}
@@ -999,9 +1023,10 @@ function App() {
             </section>
           </>
         )}
+        {page === 5 && <About logo={logo} version={version} onError={notice} />}
         {page === 4 && <KeyMap initialNational={c.national} />}
         {page === 3 && (
-          <section>
+          <section className="settings-panel">
             <Row title="থিম">{themeSwitch()}</Row>
             {info.gnomeSetup && (
               <>
@@ -1065,8 +1090,38 @@ function App() {
                 change={() => edit({ learning: !c.learning })}
               />
             </Row>
+            <Row title="সাজেশনের বিন্যাস">
+              <div className="segments suggestions-layout" role="group" aria-label="সাজেশনের বিন্যাস">
+                {["পাশাপাশি", "ওপর-নিচে"].map((label, i) => (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-pressed={c.vertical_suggestions === !!i}
+                    className={c.vertical_suggestions === !!i ? "on" : ""}
+                    onClick={() => edit({ vertical_suggestions: !!i })}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </Row>
             <Row title="ভাসমান টুলবার">
               <Toggle on={c.bar} change={() => edit({ bar: !c.bar })} />
+            </Row>
+            <Row title="টুলবারের মাপ">
+              <div role="group" aria-label="টুলবারের মাপ" className="segments bar-sizes">
+                {barSizes.map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={c.bar_size === value}
+                    className={c.bar_size === value ? "on" : ""}
+                    onClick={() => edit({ bar_size: value })}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </Row>
             {info.startup !== null && (
               <Row title="কম্পিউটার চালুর সঙ্গে অক্ষর খুলুন">

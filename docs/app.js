@@ -49,7 +49,7 @@ function renderKeys() {
         keycap = document.createElement("kbd"),
         bn = document.createElement("strong");
       keycap.textContent = key;
-      bn.textContent = value;
+      bn.textContent = key === ",," ? "◌্" : value;
       item.append(bn, keycap);
       return item;
     }),

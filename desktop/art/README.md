@@ -1,13 +1,14 @@
-# Okkhor opening illustration
+# Okkhor opening and icons
 
-[The Sundarbans](opening.png) was created with the built-in ImageGen tool, transparent background enabled. The application renders [the title](title.png) separately using the existing Okkhor mark and Noto Serif Bengali Bold. To regenerate just the title run `node scripts/opening-title.mjs path/to/NotoSerifBengali-Bold.ttf`.
+The [supplied transparent illustration](opening.png) is the master for the Windows opening. Its original green lettering, river and farmland stay the same in all themes. Windows reveals the layers over 280 ms when animation is enabled. The editor opens as soon as it is ready. Tray-only startup skips the scene.
 
-The Windows binary embeds `opening-2x.png`, a 900 × 600 indexed PNG generated from the original with Sharp 0.34.5 using a 900 px width, 256 colours, 0.5 dithering and compression level 9. The title remains separate. The original PNG stays available for future exports.
+The [Bangla](../../ui/okkhor.svg) and [English](../../ui/english.svg) icons use white Noto Serif Bengali ExtraBold outlines, teal and violet gradients and subtle shadows. Their paths render without installed fonts.
 
-## Native Windows toolbar
+## Exporting replacements
 
-The white, color and black toolbar variants use the existing marks and Noto Serif Bengali SemiBold. The generator uses HarfBuzz at build time to position Bengali glyphs before exporting the six images. Run `node scripts/toolbar-art.mjs path/to/NotoSerifBengali-SemiBold.ttf` to regenerate them. Keep the 314 × 68 logical size and hit areas in `desktop/src/toolbar.rs` in sync with the artwork.
+Normal builds use checked-in assets. Run these commands from the repository root after replacing a source file.
 
-## Illustration prompt
-
-Use case: exquisite layered paper cut concept art, a transparent cutout splash illustration for a Bengali software application. A completely uninhabited landscape of the SUNDARBANS in BANGLADESH in a quiet golden dawn. Horizontal wide iconic silhouette, organic edges, like a handcut paper diorama. Distinctive broad mangrove tree canopies in lush overlapping layers at left and right with intricately cut thin exposed arching stilt roots reaching into still water. A wide winding calm river inlet snakes from the distance to the foreground, softly undulating layered paper ribbons in jade, deep teal, turquoise and warm ivory. A single vivid warm red-orange Bangladesh sun is centered low in the distance, a broken reflection of the sun in the river. A few very delicate pale paper wisps of river mist drifting BETWEEN the trees. Flat delta landscape; no mountains. The two large framing trees and the slim trunk silhouettes with mangrove roots are the main, unmissable visual features. An exceptionally elegant minimalist Bengali art print translated into finely textured stacked cut cardstock with subtle shadows between the layers. A compact, highly legible self-contained irregular cutout silhouette on a fully transparent background, transparent margin on all sides, no rectangular sky or paper base. The art fills the frame without cropping any edges. Wide 3:2 landscape aspect ratio. The app itself will place its branding ABOVE this art separately, so render zero text or branding in this illustration. Strictly nature ONLY. Absolutely NO animals of any kind, NO birds even as tiny silhouettes, NO wildlife, NO people, NO human structures, NO boats, NO writing, NO typography, NO logo or watermark, NO floating elements above the trees.
+- With Sharp 0.34.5 available, `node scripts/paper-art.mjs` exports the 1080 px startup image with transparency.
+- `node scripts/toolbar-art.mjs path/to/NotoSerifBengali-SemiBold.ttf` renders all six Windows toolbar variants. Preserve the 314 × 68 reference geometry and align hit regions in `desktop/src/toolbar.rs`.
+- `npm run build` regenerates the multi-resolution ICO, app PNG and both tray PNGs. Keep `docs/assets/okkhor.svg` synchronized with `ui/okkhor.svg`.
+- On Windows set `OKKHOR_OPENING_PREVIEW` to an output PNG path and run `cargo test --release --locked -p okkhor-desktop opening_is_cut_out` to render the native 540 px preview.

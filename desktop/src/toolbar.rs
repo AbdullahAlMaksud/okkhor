@@ -1,6 +1,6 @@
 //! A no-activate Windows toolbar. No browser, key hooks or polling in this window.
 use super::{lifecycle, opening, phonetic};
-use okkhor_engine::Settings;
+use okkhor_engine::{BarSize, Settings};
 use std::{
     cell::Cell,
     ptr::{null, null_mut},
@@ -11,6 +11,9 @@ use windows_sys::{
     core::w,
     Win32::{
         Foundation::{HWND, POINT, RECT, SIZE},
+        Graphics::Gdi::{
+            GetMonitorInfoW, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST,
+        },
         UI::{
             HiDpi::GetDpiForSystem,
             Shell::{DefSubclassProc, SetWindowSubclass},
@@ -28,6 +31,7 @@ thread_local! {
 
 #[derive(Clone, Copy, PartialEq)]
 struct Style {
+    size: BarSize,
     theme: u8,
     bangla: bool,
     local: bool,
@@ -81,13 +85,18 @@ fn image(s: Style, width: u32, height: u32) -> Option<Vec<u8>> {
     Some(opening::bgra(resized))
 }
 
+fn physical_size(preset: BarSize, dpi: u32) -> SIZE {
+    let (width, height) = preset.dimensions();
+    let scale = dpi.clamp(96, 384) as i32;
+    SIZE {
+        cx: width * scale / 96,
+        cy: height * scale / 96,
+    }
+}
+
 fn render(s: Style) -> bool {
     unsafe {
-        let scale = GetDpiForSystem().clamp(96, 384) as i32;
-        let size = SIZE {
-            cx: 314 * scale / 96,
-            cy: 68 * scale / 96,
-        };
+        let size = physical_size(s.size, GetDpiForSystem());
         let Some(data) = image(s, size.cx as u32, size.cy as u32) else {
             return false;
         };
@@ -124,6 +133,20 @@ fn render(s: Style) -> bool {
             HWND_BAR.set(hwnd);
         } else if GetWindowRect(hwnd, &mut rect) == 0 {
             return false;
+        }
+        // Keep the right-hand controls reachable after enlarging a dragged bar.
+        if !new && STYLE.get().is_some_and(|old| old.size != s.size) {
+            let mut monitor = MONITORINFO::default();
+            monitor.cbSize = std::mem::size_of::<MONITORINFO>() as u32;
+            if GetMonitorInfoW(
+                MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST),
+                &mut monitor,
+            ) != 0
+            {
+                let work = monitor.rcWork;
+                rect.left = rect.left.min(work.right - size.cx).max(work.left);
+                rect.top = rect.top.min(work.bottom - size.cy).max(work.top);
+            }
         }
         if !opening::paint(
             hwnd,
@@ -179,6 +202,7 @@ pub fn sync(cfg: &Settings) {
         return;
     }
     let s = Style {
+        size: cfg.bar_size,
         theme: if cfg.dark {
             2
         } else if cfg.color {
@@ -314,16 +338,25 @@ pub fn visible() -> bool {
 
 #[cfg(feature = "smoke")]
 pub fn test_controls(app: &AppHandle) -> bool {
-    use std::time::Duration;
     let Some(db) = okkhor_engine::open() else {
         return false;
     };
     let mut cfg = okkhor_engine::settings(&db);
     cfg.bar = true;
     cfg.bangla = true;
-    if okkhor_engine::save(&db, &cfg).is_err() {
-        return false;
+    for preset in [BarSize::Compact, BarSize::Small, BarSize::Normal] {
+        cfg.bar_size = preset;
+        if okkhor_engine::save(&db, &cfg).is_err() || !check_controls(app, preset) {
+            return false;
+        }
     }
+    let after = okkhor_engine::settings(&db);
+    !after.bar && after.bangla && after.voice == cfg.voice && after.toggle == cfg.toggle
+}
+
+#[cfg(feature = "smoke")]
+fn check_controls(app: &AppHandle, preset: BarSize) -> bool {
+    use std::time::Duration;
     for (bn, visible, x) in [
         (true, true, 157),
         (false, true, 108),
@@ -335,7 +368,17 @@ pub fn test_controls(app: &AppHandle) -> bool {
             let (tx, rx) = std::sync::mpsc::channel();
             let _ = app.run_on_main_thread(move || {
                 let hit = if visible {
-                    self::visible() && STYLE.get().is_some_and(|s| s.bangla == bn)
+                    self::visible()
+                        && STYLE
+                            .get()
+                            .is_some_and(|s| s.bangla == bn && s.size == preset)
+                        && unsafe {
+                            let expected = physical_size(preset, GetDpiForSystem());
+                            let mut r = RECT::default();
+                            GetClientRect(HWND_BAR.get(), &mut r) != 0
+                                && r.right == expected.cx
+                                && r.bottom == expected.cy
+                        }
                 } else {
                     !self::visible()
                 };
@@ -361,8 +404,7 @@ pub fn test_controls(app: &AppHandle) -> bool {
             return false;
         }
     }
-    let after = okkhor_engine::settings(&db);
-    !after.bar && after.bangla && after.voice == cfg.voice && after.toggle == cfg.toggle
+    true
 }
 
 #[test]
@@ -371,6 +413,7 @@ fn native_toolbar_controls() {
         for bangla in [false, true] {
             let pixels = image(
                 Style {
+                    size: BarSize::Normal,
                     theme,
                     bangla,
                     local: true,
@@ -385,6 +428,10 @@ fn native_toolbar_controls() {
             // Ensure the বাংলা label still spans its segment at 100% DPI.
             // An unshaped or missing run collapses into the center of the switch.
             let pixel = |x: usize, y: usize| &pixels[(y * 314 + x) * 4..][..3];
+            // The language tile stays teal for অ and violet for A in every theme.
+            let tile = pixel(49, 19);
+            assert!(tile[1].abs_diff(tile[0]) > 10);
+            assert_eq!(tile[1] > tile[0], bangla); // premultiplied BGRA
             let bg = pixel(108, 21);
             for edge in [91, 124] {
                 assert!((24..41).any(|y| {

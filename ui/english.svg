@@ -1,16 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="96" height="96" viewBox="0 0 96 96">
   <defs>
-    <linearGradient id="blue" x1="0" y1="0" x2=".86" y2="1">
-      <stop stop-color="#5488fa"/>
-      <stop offset=".55" stop-color="#4054cc"/>
-      <stop offset="1" stop-color="#302684"/>
+    <linearGradient id="tile" x1=".08" y1="0" x2=".88" y2="1">
+      <stop stop-color="#768efa"/>
+      <stop offset=".52" stop-color="#5543c2"/>
+      <stop offset="1" stop-color="#302284"/>
     </linearGradient>
-    <linearGradient id="cross" x1="0" y1="0" x2="1" y2=".2">
-      <stop stop-color="#80efea"/>
-      <stop offset="1" stop-color="#b9f7ff"/>
-    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="1.55"/>
+    </filter>
+    <path id="letter" transform="translate(16.514 74.896) scale(0.08094 -0.08094)" d="M6,0L6,57L15,57Q33,57 47,63Q61,69 73.5,84Q86,99 97,128L311,714L473,714L681,122Q690,99 701.5,84.5Q713,70 728,63.5Q743,57 761,57L772,57L772,0L420,0L420,57L457,57Q476,57 489,64Q502,71 502,92Q502,101 500.5,109.5Q499,118 496.5,126Q494,134 492,138L459,233L225,233L199,155Q197,147 193.5,136Q190,125 188,113.5Q186,102 186,93Q186,76 195.5,66.5Q205,57 228,57L272,57L272,0L6,0ZM246,299L438,299L380,487Q374,507 368,527Q362,547 356.5,568.5Q351,590 346,612Q341,591 335,570Q329,549 323,529Q317,509 310,489L246,299Z"/>
   </defs>
-  <rect width="96" height="96" rx="25" fill="url(#blue)"/>
-  <path fill="white" d="M12 77 38 23Q41 16 49 16h7l28 61h-9q-7 0-10-7L48 32 31 70q-3 7-10 7Z"/>
-  <path fill="url(#cross)" d="M21 64q4-12 14-12h34l6 12Z"/>
+  <rect x="4" y="5" width="88" height="88" rx="23" fill="#091931" opacity=".23" filter="url(#shadow)"/>
+  <rect x="3" y="1" width="90" height="90" rx="23.5" fill="url(#tile)"/>
+  <g transform="translate(0 2)" fill="#07142f" opacity=".32" filter="url(#shadow)">
+    <use xlink:href="#letter"/>
+  </g>
+  <use xlink:href="#letter" fill="#fff"/>
 </svg>

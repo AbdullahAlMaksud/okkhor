@@ -1,18 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="96" height="96" viewBox="0 0 96 96">
   <defs>
-    <linearGradient id="jade" x1="0" y1="0" x2=".86" y2="1">
-      <stop stop-color="#10AA94"/>
-      <stop offset=".55" stop-color="#007567"/>
-      <stop offset="1" stop-color="#004750"/>
+    <linearGradient id="tile" x1=".08" y1="0" x2=".88" y2="1">
+      <stop stop-color="#0bbca6"/>
+      <stop offset=".52" stop-color="#008273"/>
+      <stop offset="1" stop-color="#00483f"/>
     </linearGradient>
-    <linearGradient id="ink" x1="0" y1="0" x2=".85" y2=".65">
-      <stop stop-color="#CCFFD9"/>
-      <stop offset="1" stop-color="#52EBCD"/>
-    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="1.55"/>
+    </filter>
+    <path id="letter" transform="translate(14.465 69.799) scale(0.080132 -0.080132)" d="M747,-28L668,16Q638,63 602,95Q566,127 521,150L554,238Q579,222 609.5,188.5Q640,155 670,95L653,78L653,542L7,542L-37,622L828,622L874,542L757,542L757,-26L747,-28ZM370,27Q305,27 250.5,53Q196,79 151.5,132.5Q107,186 72,267.5Q37,349 10,460L70,474Q106,361 150.5,296.5Q195,232 248.5,205Q302,178 362,178Q426,178 468,203.5Q510,229 509,285Q508,318 494.5,338Q481,358 460,367Q439,376 416,376Q398,376 382,369.5Q366,363 357,357Q352,402 329.5,441.5Q307,481 261.5,511Q216,541 139,556L321,558Q344,542 370.5,514.5Q397,487 416,449.5Q435,412 435,365Q435,317 407,284Q379,251 326,251Q271,251 238,285Q205,319 205,369Q205,427 245,461.5Q285,496 354,496Q429,496 481,465.5Q533,435 559.5,383Q586,331 586,267Q586,204 569,159Q552,114 521.5,85Q491,56 452,41.5Q413,27 370,27Z"/>
   </defs>
-  <rect width="96" height="96" rx="25" fill="url(#jade)"/>
-  <!-- The headline folds into the right stem. -->
-  <path fill="white" d="M13 29c0-6 4-10 10-10h60c0 6-4 10-10 10h1v48c-7 0-12-9-20-12l4-9 6 5V29H13Z"/>
-  <path fill="white" d="M15 38c6-3 10 0 13 6 4 10 10 14 18 13 8-1 11-10 3-14l-4-10c12 1 18 11 15 22-2 8-9 13-18 13-15 0-23-13-27-30Z"/>
-  <path fill="url(#ink)" d="M27 29h16c6 3 8 8 8 13a9.5 9.5 0 1 1-13-9c-3-2-6-3-11-4Z"/>
+  <rect x="4" y="5" width="88" height="88" rx="23" fill="#091931" opacity=".23" filter="url(#shadow)"/>
+  <rect x="3" y="1" width="90" height="90" rx="23.5" fill="url(#tile)"/>
+  <g transform="translate(0 2)" fill="#07142f" opacity=".32" filter="url(#shadow)">
+    <use xlink:href="#letter"/>
+  </g>
+  <use xlink:href="#letter" fill="#fff"/>
 </svg>

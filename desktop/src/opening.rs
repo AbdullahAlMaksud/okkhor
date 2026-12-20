@@ -1,9 +1,10 @@
 //! Windows startup artwork. The layered window lives on Tauri's UI thread.
 //! No extra WebView, taskbar entry, focus change or input interception.
 use std::{
+    cell::Cell,
     ptr::{null, null_mut},
     sync::Mutex,
-    time::Duration,
+    time::{Duration, Instant},
 };
 use tauri::{AppHandle, Manager};
 use windows_sys::{
@@ -11,7 +12,11 @@ use windows_sys::{
     Win32::{
         Foundation::{HWND, POINT, RECT, SIZE},
         Graphics::Gdi::*,
-        UI::{HiDpi::GetDpiForSystem, WindowsAndMessaging::*},
+        UI::{
+            HiDpi::GetDpiForSystem,
+            Shell::{DefSubclassProc, SetWindowSubclass},
+            WindowsAndMessaging::*,
+        },
     },
 };
 
@@ -82,31 +87,10 @@ fn layout(width: u32) -> Option<image::RgbaImage> {
         include_bytes!("../art/opening-2x.png"),
         image::ImageFormat::Png,
     )
-    .ok()?;
+    .ok()?
+    .into_rgba8();
     let height = (width * original.height() / original.width()).max(1);
-    let title = image::load_from_memory_with_format(
-        include_bytes!("../art/title.png"),
-        image::ImageFormat::Png,
-    )
-    .ok()?;
-    // Lay the brand over the space between the treetops.
-    let label_width = (width * 34 / 100).max(1);
-    let label_height = (label_width * title.height() / title.width()).max(1);
-    let inset = label_height / 2;
-    let mut canvas = image::RgbaImage::new(width, height + inset);
-    image::imageops::overlay(
-        &mut canvas,
-        &original.thumbnail_exact(width, height),
-        0,
-        i64::from(inset),
-    );
-    image::imageops::overlay(
-        &mut canvas,
-        &title.thumbnail_exact(label_width, label_height),
-        i64::from((width - label_width) / 2),
-        0,
-    );
-    Some(canvas)
+    Some(image::imageops::thumbnail(&original, width, height))
 }
 
 fn pixels(width: u32) -> Option<(Vec<u8>, i32)> {
@@ -127,6 +111,68 @@ pub fn bgra(canvas: image::RgbaImage) -> Vec<u8> {
     data
 }
 
+// Keep the type legible from frame one. Stagger the light across the canopy,
+// lettering, river and crops without ever stretching the PNG.
+const REVEAL_MS: u64 = 280;
+struct Reveal {
+    start: Instant,
+    pos: POINT,
+    size: SIZE,
+    pixels: Vec<u8>,
+}
+thread_local! {
+    static REVEAL: Cell<Option<Reveal>> = const { Cell::new(None) };
+}
+
+fn reveal_frame(src: &[u8], width: usize, ms: u64) -> Vec<u8> {
+    let mut frame = src.to_vec();
+    let height = src.len() / (width * 4);
+    for (y, row) in frame.chunks_exact_mut(width * 4).enumerate() {
+        let (delay, base) = match y * 100 / height {
+            0..=22 => (0, 158),
+            23..=62 => (30, 151),
+            63..=86 => (70, 126),
+            _ => (105, 90),
+        };
+        let phase = (ms.saturating_sub(delay) as f32 / 175.0).min(1.0);
+        let opacity = (base as f32 + (255 - base) as f32 * (1.0 - (1.0 - phase).powi(3))) as u16;
+        if opacity < 255 {
+            for channel in row {
+                *channel = ((*channel as u16 * opacity + 127) / 255) as u8;
+            }
+        }
+    }
+    frame
+}
+
+unsafe extern "system" fn on_frame(
+    hwnd: HWND,
+    msg: u32,
+    wp: usize,
+    lp: isize,
+    _id: usize,
+    _data: usize,
+) -> isize {
+    if msg == WM_NCDESTROY {
+        KillTimer(hwnd, 1);
+        REVEAL.take();
+    } else if msg == WM_TIMER && wp == 1 {
+        if let Some(frame) = REVEAL.take() {
+            let ms = frame.start.elapsed().as_millis() as u64;
+            if ms >= REVEAL_MS {
+                KillTimer(hwnd, 1);
+                paint(hwnd, frame.pos, frame.size, &frame.pixels);
+            } else {
+                let pixels = reveal_frame(&frame.pixels, frame.size.cx as usize, ms);
+                paint(hwnd, frame.pos, frame.size, &pixels);
+                REVEAL.set(Some(frame));
+            }
+        }
+        return 0;
+    }
+    DefSubclassProc(hwnd, msg, wp, lp)
+}
+
 fn draw() -> Option<usize> {
     // All GDI buffers are owned by this call. The compositor retains a copy.
     unsafe {
@@ -134,7 +180,7 @@ fn draw() -> Option<usize> {
         if SystemParametersInfoW(SPI_GETWORKAREA, 0, (&raw mut area).cast(), 0) == 0 {
             return None;
         }
-        let width = (450 * GetDpiForSystem() as i32 / 96)
+        let width = (540 * GetDpiForSystem() as i32 / 96)
             .min((area.right - area.left) / 2)
             .min(area.bottom - area.top)
             .max(1);
@@ -164,7 +210,25 @@ fn draw() -> Option<usize> {
         if hwnd.is_null() {
             return None;
         }
-        if !paint(hwnd, pos, size, &data) {
+        let mut animate: i32 = 0;
+        let play =
+            SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, (&raw mut animate).cast(), 0) != 0
+                && animate != 0
+                && SetWindowSubclass(hwnd, Some(on_frame), 1, 0) != 0
+                && SetTimer(hwnd, 1, 25, None) != 0;
+        if play {
+            let initial = reveal_frame(&data, width as usize, 0);
+            REVEAL.set(Some(Reveal {
+                start: Instant::now(),
+                pos,
+                size,
+                pixels: data,
+            }));
+            if !paint(hwnd, pos, size, &initial) {
+                DestroyWindow(hwnd);
+                return None;
+            }
+        } else if !paint(hwnd, pos, size, &data) {
             DestroyWindow(hwnd);
             return None;
         }
@@ -225,10 +289,16 @@ pub unsafe fn paint(hwnd: HWND, pos: POINT, size: SIZE, data: &[u8]) -> bool {
 #[test]
 fn opening_is_cut_out() {
     let (pixels, height) = pixels(360).unwrap();
-    assert!(height > 100);
+    assert_eq!(height, 360 * 491 / 1080);
     assert_eq!(pixels.len(), 360 * height as usize * 4);
     assert_eq!(pixels[3], 0);
-    assert!(pixels[(12 * 360 + 180) * 4 + 3] >= 245);
+    assert!(pixels[(80 * 360 + 180) * 4 + 3] >= 245);
+    let first = reveal_frame(&pixels, 360, 0);
+    assert_ne!(first, pixels);
+    assert!(first
+        .chunks_exact(4)
+        .all(|p| p[..3].iter().all(|v| *v <= p[3])));
+    assert_eq!(reveal_frame(&pixels, 360, REVEAL_MS), pixels);
     if let Some(path) = std::env::var_os("OKKHOR_OPENING_PREVIEW") {
         layout(540)
             .unwrap()

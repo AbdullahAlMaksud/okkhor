@@ -81,6 +81,9 @@ fn build(app: &AppHandle, label: &str, settings: bool, visible: bool) -> tauri::
         return Ok(());
     };
     let mut builder = WebviewWindowBuilder::from_config(app, cfg)?.visible(visible);
+    if label == "main" {
+        builder = builder.decorations(false);
+    }
     if settings {
         builder = builder.initialization_script("window.__OKKHOR_SETTINGS__ = true;");
     }
@@ -141,11 +144,32 @@ pub fn cycle(app: AppHandle, message: &str) -> bool {
             }
             eprintln!("Native toolbar passed");
         }
-        if app
-            .get_webview_window("main")
-            .and_then(|w| w.close().ok())
-            .is_none()
-        {
+        let Some(editor) = app.get_webview_window("main") else {
+            app.exit(13);
+            return;
+        };
+        if phase == 0 {
+            for (button, maximized, minimized) in
+                [(2, true, false), (2, false, false), (1, false, true)]
+            {
+                let _ = editor.eval(format!(
+                    "document.querySelector('.traffic button:nth-child({button})').click()"
+                ));
+                let matched = (0..120).any(|_| {
+                    thread::sleep(Duration::from_millis(50));
+                    editor.is_maximized().ok() == Some(maximized)
+                        && editor.is_minimized().ok() == Some(minimized)
+                });
+                if !matched {
+                    eprintln!("Window button {button} failed");
+                    app.exit(13);
+                    return;
+                }
+            }
+            eprintln!("Window controls passed");
+            let _ = editor.unminimize();
+            let _ = editor.eval("document.querySelector('.traffic button:last-child').click()");
+        } else if editor.close().is_err() {
             app.exit(13);
             return;
         }

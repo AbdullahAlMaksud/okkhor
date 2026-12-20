@@ -40,6 +40,38 @@
   --dim: #f0effc;
   --tint: #e8e4ff;
 }
+/* Keep native scrolling and keyboard interaction, including in portal menus. */
+@media (forced-colors: none) {
+  :root {
+    --scroll-thumb: color-mix(in srgb, var(--muted) 55%, var(--paper));
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scroll-thumb);
+    background-clip: padding-box;
+    border: 2px solid transparent;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--accent);
+  }
+  ::-webkit-scrollbar-thumb:active {
+    background-color: var(--ink);
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) transparent;
+    }
+  }
+}
 button,
 input,
 select,
@@ -79,10 +111,13 @@ svg {
 }
 .shell {
   display: grid;
-  grid-template-columns: 218px 1fr;
+  grid-template-columns: 242px minmax(0, 1fr);
   height: 100vh;
 }
 aside {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden auto;
   background: var(--paper);
   border-right: 1px solid var(--line);
   padding: 32px 16px 18px;
@@ -125,7 +160,12 @@ nav button {
   margin-top: auto;
 }
 .device {
-  padding: 14px 9px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 7px;
+  padding: 14px 6px;
+  white-space: normal;
+  overflow-wrap: anywhere;
   text-align: left;
   font-size: 14px;
   font-weight: 600;
@@ -143,7 +183,6 @@ nav button {
   border-radius: 50%;
 }
 .device svg:last-child {
-  margin-left: auto;
   width: 15px;
 }
 small {
@@ -279,7 +318,8 @@ textarea::placeholder {
 .suggestions {
   min-height: 51px;
   display: flex;
-  overflow-x: auto;
+  overflow: hidden auto;
+  flex-wrap: wrap;
   align-items: center;
   gap: 5px;
   padding: 5px 23px;
@@ -296,10 +336,13 @@ textarea::placeholder {
   border-radius: 14px;
   background: var(--paper);
   box-shadow: 0 2px 6px #132e2510;
-  scrollbar-width: thin;
+  max-height: min(195px, 33%);
 }
 .suggestions button {
   flex: none;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
   font-size: 17px;
   padding: 5px 14px;
   color: var(--ink);
@@ -362,6 +405,10 @@ kbd {
   padding: 18px 0;
   min-height: 70px;
   gap: 20px;
+}
+.row > div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .row + .row,
 .row + .form {
@@ -479,10 +526,19 @@ input {
   display: none;
 }
 .floating {
-  height: 100%;
+  width: 314px;
+  height: 68px;
+  transform-origin: top left;
   display: grid;
   place-items: center;
   padding: 6px 7px 8px;
+}
+/* The Linux desktop sizes its native window in logical pixels. */
+@media (max-width: 290px) {
+  .floating { transform: scale(calc(280 / 314)); }
+}
+@media (max-width: 260px) {
+  .floating { transform: scale(calc(248 / 314)); }
 }
 .toolbar {
   display: flex;
@@ -741,14 +797,21 @@ nav button {
   color: var(--accent);
   font-weight: 650;
 }
-.map-rows { display: grid; gap: 6px; }
+.map-rows {
+  --key-gap: 5px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
 .map-row {
   display: grid;
-  grid-template-columns: repeat(13, minmax(0, 1fr));
-  gap: 5px;
+  grid-auto-flow: column;
+  /* Keep keys aligned without adding empty columns after shorter rows. */
+  grid-auto-columns: calc((100cqw - 12 * var(--key-gap)) / 13);
+  gap: var(--key-gap);
 }
-.map-row:nth-child(3) { margin-left: 3%; margin-right: -3%; }
-.map-row:nth-child(4) { margin-left: 7%; margin-right: -7%; }
+.map-row:nth-child(3) { padding-left: 3%; }
+.map-row:nth-child(4) { padding-left: 7%; }
 .map-row kbd {
   padding: 4px 2px;
   min-width: 0;
@@ -776,7 +839,7 @@ nav button {
 .map-row .joiner { font: 600 clamp(9px, 1.65cqw, 13px) sans-serif; }
 .map-hint { margin: 14px 0 0; color: var(--muted); font-size: 14px; }
 @container (max-width: 550px) {
-  .map-row { gap: 3px; }
+  .map-rows { --key-gap: 3px; }
   .map-layers button { padding-inline: 8px; }
 }
 
@@ -864,7 +927,7 @@ nav button {
 }
 @media (max-width: 850px) {
   .shell {
-    grid-template-columns: 188px 1fr;
+    grid-template-columns: 220px minmax(0, 1fr);
   }
   main {
     padding: 28px 22px;
@@ -874,6 +937,10 @@ nav button {
   }
   aside {
     padding: 22px 10px;
+  }
+  .device {
+    padding-inline: 4px;
+    gap: 5px;
   }
   .segments button {
     padding: 5px 9px;
@@ -891,7 +958,7 @@ nav button {
   padding: 5px;
   gap: 3px;
   box-shadow: 0 4px 12px #0002;
-  scrollbar-color: #737378 #101012;
+  --scroll-thumb: #85858b;
 }
 .linux .suggestions button {
   border-radius: 10px;
@@ -903,11 +970,26 @@ nav button {
   background: #fff;
   color: #09090b;
 }
-.layout-select {
-  border: 1px solid var(--line);
-  background: var(--paper);
-  padding: 4px 8px;
-  border-radius: 8px;
-  cursor: pointer;
+.choice.layout-select {
+  min-height: 32px;
+  min-width: 102px;
+  padding: 4px 9px;
+  gap: 10px;
+  font-weight: 600;
+  color: var(--accent);
 }
-.layout-select:hover { background: var(--tint); }
+.choice-list.layouts {
+  width: 160px;
+  font-size: 15px;
+}
+.suggestions.vertical:has(button) {
+  flex-flow: column nowrap;
+  align-items: stretch;
+  width: max-content;
+  min-width: 112px;
+  gap: 2px;
+}
+.suggestions.vertical button { justify-content: flex-start; }
+.sheet textarea { min-height: 76px; }
+.bar-sizes button, .suggestions-layout button { line-height: 1.25; }
+.settings-panel .row { min-height: 60px; padding-block: 10px; }

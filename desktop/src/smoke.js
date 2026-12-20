@@ -25,6 +25,11 @@
       if (!faces.length || !getComputedStyle(pad).fontFamily.includes(family))
         throw Error("Missing " + family);
     }
+    await document.fonts.ready;
+    for (const element of document.querySelectorAll("aside, .device, .version, main")) {
+      if (element.scrollWidth > element.clientWidth + 1)
+        throw Error("Horizontal overflow in " + (element.className || element.tagName));
+    }
     pad.focus();
     const keydown = (key) =>
       pad.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key, shiftKey: /^[A-Z]$/.test(key) }));
@@ -47,15 +52,19 @@
       });
     }
     pad.setSelectionRange(0, pad.value.length);
+    for (const key of "k,,k, ") keydown(key);
+    await check(() => pad.value === "ক্ক, ");
+    pad.setSelectionRange(0, pad.value.length);
     for (const key of "ami banglay gan gai ") {
       pad.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key, shiftKey: /^[A-Z]$/.test(key) }));
     }
     await check(() => pad.value.trim() === "আমি বাংলায় গান গাই");
     if (pad.value !== "আমি বাংলায় গান গাই ") throw Error("duplicate commit");
-    const layout = document.querySelector(".layout-select");
     const switchLayout = async (national) => {
-      layout.value = national ? "national" : "phonetic";
-      layout.dispatchEvent(new Event("change", { bubbles: true }));
+      const layout = document.querySelector(".layout-select");
+      layout.click();
+      await check(() => document.querySelectorAll(".layouts [role=option]").length === 2);
+      document.querySelectorAll(".layouts [role=option]")[national ? 1 : 0].click();
       await check(() => layout.value === (national ? "national" : "phonetic"));
     };
     await switchLayout(true);
@@ -111,6 +120,18 @@
           : document.documentElement.classList.contains(theme),
       );
     }
+    const direction = document.querySelectorAll(".suggestions-layout button");
+    for (const button of [direction[1], direction[0]]) {
+      button.click();
+      await check(() => button.getAttribute("aria-pressed") === "true");
+    }
+    const sizes = document.querySelectorAll(".bar-sizes button");
+    if (sizes.length !== 3 || sizes[2].getAttribute("aria-pressed") !== "true")
+      throw Error("Missing default toolbar size");
+    for (const button of sizes) {
+      button.click();
+      await check(() => button.getAttribute("aria-pressed") === "true");
+    }
     const shortcut = document.querySelectorAll('main [role="combobox"]')[1];
     shortcut.click();
     await check(
@@ -132,6 +153,8 @@
     await check(() => shortcut.getAttribute("aria-expanded") === "true");
     key("Escape");
     await check(() => !document.querySelector('[role="listbox"]'));
+    nav[5].click();
+    await check(() => document.querySelector(".about-flowcopy")?.textContent.includes("FlowCopy"));
     nav[4].click();
     await check(() => document.querySelectorAll(".key-pair").length > 100);
     const search = document.querySelector(".key-search input");
@@ -150,6 +173,9 @@
     };
     await chooseMap(1);
     await check(() => search.value === "" && document.querySelectorAll(".map-row kbd").length === 47);
+    const mapPage = document.querySelector("main");
+    if (mapPage.scrollWidth > mapPage.clientWidth + 1)
+      throw Error("National keyboard overflows horizontally");
     for (const [i, symbol, expected] of [
       [0, "j", "ক"], [1, "J", "খ"], [2, "f", "আ"], [3, "D", "ঈ"],
       [4, "j", "ক্ষ"], [4, "[", "ZWNJ"], [4, "]", "ZWJ"],
@@ -166,10 +192,7 @@
     }
     nav[0].click();
     await check(() => document.querySelector(".layout-select")?.value === "phonetic");
-    const activeLayout = document.querySelector(".layout-select");
-    activeLayout.value = "national";
-    activeLayout.dispatchEvent(new Event("change", { bubbles: true }));
-    await check(() => activeLayout.value === "national");
+    await switchLayout(true);
     document.querySelector(".view-keymap").click();
     await check(() => document.querySelector(".national-board"));
     await chooseMap(0);

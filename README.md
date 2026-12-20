@@ -118,6 +118,10 @@ Windows x64 requires Microsoft Edge WebView2 Runtime. Save your notes and exit a
 
 The Windows files are unsigned. Compare `Get-FileHash .\Okkhor-*-x64.*` with [Windows checksums](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/SHA256SUMS-Windows.txt). Choose an English keyboard in Windows, use F12 to switch languages and try `ami`. For dictation, install [Okkhor Voice](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Voice-x64.exe) once per account. Both offline and cloud modes need the add-on. Open Voice Typing and click **আবার পরীক্ষা করুন** to detect it. Download the 167 MiB offline model once or enter your Groq API key for cloud transcription. Cloud mode sends audio to Groq. Existing models are reused. Remove Okkhor Voice separately in Windows Settings. See the [Bengali voice guide](VOICE-BN.md).
 
+### Language and toolbar settings
+
+A white **অ** on teal means Bangla. A white **A** on violet means English. In Settings, choose Compact, Small or Normal for the floating toolbar. Choose horizontal or vertical suggestions for the editor and Windows apps. In Phonetic, type `,,` for a hasanta, as in `k,,` → ক্.
+
 ### Keyboard reference in the desktop app
 
 Select **কী-ম্যাপ** in the sidebar or beside the scratchpad layout. Switch between **ফোনেটিক** and **জাতীয়** without changing the typing layout. The National diagram shows the unmodified keys, Shift, g followed by a key, g followed by a shifted key, and AltGr. Search by Bengali text or a case-sensitive key sequence such as `jgN`.

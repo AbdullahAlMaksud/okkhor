@@ -6,8 +6,9 @@ mkdirSync(dir, { recursive: true });
 const svg = readFileSync(new URL("../ui/okkhor.svg", import.meta.url));
 const sizes = [256, 128, 64, 48, 40, 32, 24, 20, 16];
 const frames = sizes.map((width) =>
-  new Resvg(svg, { fitTo: { mode: "width", value: width } }).render().asPng(),
+  new Resvg(svg, { font: { loadSystemFonts: false }, fitTo: { mode: "width", value: width } }).render().asPng(),
 );
+
 writeFileSync(new URL("icon.png", dir), frames[0]);
 
 for (const name of ["okkhor", "english"]) {
@@ -15,6 +16,7 @@ for (const name of ["okkhor", "english"]) {
     new URL("../ui/" + name + ".svg", import.meta.url),
   );
   const image = new Resvg(source, {
+    font: { loadSystemFonts: false },
     fitTo: { mode: "width", value: 64 },
   }).render();
   writeFileSync(new URL(name + "-tray.png", dir), image.asPng());

@@ -230,7 +230,8 @@ jobs:
 
           - **Windows টুলবার** — খাতা ছাড়াই কীবোর্ড চালাতে `Okkhor-Portable-x64.exe /TRAY` ব্যবহার করুন। খসড়া চলতি সেশনে থাকে। Exit বা আপডেটের আগে লেখা সংরক্ষণ করুন।
           - **জাতীয় কী-ম্যাপ** — খাতার কী-ম্যাপ থেকে ফোনেটিক ও জাতীয় লেআউট, Shift, হসন্ত ও AltGr দেখুন।
-          - **Smaller Windows builds** — Optimized Sundarbans splash, stripped keyboard helper and a separate voice process.
+          - **ভাষার আইকন** — বাংলায় সবুজের ওপর সাদা অ, ইংরেজিতে বেগুনির ওপর সাদা A। সেটিংসে টুলবারের তিনটি মাপ ও সাজেশনের দুই ধরনের বিন্যাস পাবেন।
+          - **ফোনেটিক** — হসন্ত দিতে পরপর দুটি কমা (`,,`) চাপুন।
           - **ইঙ্গিত · Ingit** — Type `bang` for offline Bangla word suggestions. Your saved choices still come first.
           - **Windows x64** — Choose Setup, single-file Portable, or extract `Okkhor-Folder-x64.zip` once and run Okkhor.exe. WebView2 is required for the editor. Files are unsigned. Check `SHA256SUMS-Windows.txt`.
           - **Optional voice typing** — Install `Okkhor-Voice-x64.exe` once per Windows account for both offline and cloud dictation. Download the offline model in the app or reuse your existing one. [Voice guide](https://github.com/AbdullahAlMaksud/okkhor/blob/main/VOICE-BN.md).

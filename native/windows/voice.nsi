@@ -23,7 +23,7 @@ Page components
 Page instfiles
 UninstPage uninstConfirm
 UninstPage instfiles
-ComponentText "Install voice typing for this Windows account. Works with Okkhor 0.5.1 (Setup, Portable and Folder). Download the offline model separately inside Okkhor. Stop any recording or model download before installing."
+ComponentText "Install voice typing for this Windows account. Works with Okkhor ${VERSION} (Setup, Portable and Folder). Download the offline model separately inside Okkhor. Stop any recording or model download before installing."
 UninstallText "Remove voice typing for this account? Your keyboard, saved models and preferences will stay. Stop any recording or model download first."
 
 !macro Runtime action

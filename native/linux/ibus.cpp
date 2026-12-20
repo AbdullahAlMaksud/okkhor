@@ -32,7 +32,8 @@ static void render(IBusEngine *engine) {
   }
 
   auto list = ibus_lookup_table_new(9, 0, TRUE, FALSE);
-  ibus_lookup_table_set_orientation(list, IBUS_ORIENTATION_HORIZONTAL);
+  ibus_lookup_table_set_orientation(list, ok_vertical_suggestions(input)
+      ? IBUS_ORIENTATION_VERTICAL : IBUS_ORIENTATION_HORIZONTAL);
   for (guint i = 0; const char *word = ok_candidate(input, i); ++i) {
     ibus_lookup_table_append_candidate(list, ibus_text_new_from_string(word));
     // GNOME substitutes numbered shortcuts for empty labels. Only the word is selectable.

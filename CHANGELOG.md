@@ -1,5 +1,12 @@
 # Okkhor release notes
 
+## 0.5.2 · Language icons and toolbar options
+
+- Identify Bangla by a white অ on teal and English by a white A on violet. The Windows opening shows the supplied farmland and mangrove lettering in its original colors across all themes.
+- Pick Compact, Small or Normal for the floating toolbar. Choose a row or column for suggestions in the editor and Windows apps.
+- Type `,,` for a hasanta in Phonetic. Keep the current word when Chromium reports focus again for the same address field.
+- Use the new Windows title bar controls, themed menus, wider sidebar and About page.
+
 ## 0.5.1 · Smaller Windows keyboard and optional Okkhor Voice
 
 - Browse the National and Phonetic key maps in the editor. Explore Shift, g combinations and AltGr without changing the active keyboard.

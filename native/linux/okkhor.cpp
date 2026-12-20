@@ -42,9 +42,10 @@ class Okkhor final : public InputMethodEngine {
     draft.setCursor(static_cast<int>(draft.toString().size()));
     ic->inputPanel().setClientPreedit(draft);
     ic->updatePreedit();
-    if (ok_pending(input)) {
+    if (ok_candidate(input, 0)) {
       auto list = std::make_unique<CommonCandidateList>();
-      list->setLayoutHint(CandidateLayoutHint::Horizontal);
+      list->setLayoutHint(ok_vertical_suggestions(input) ? CandidateLayoutHint::Vertical
+                                                         : CandidateLayoutHint::Horizontal);
       list->setLabels();
       for (std::size_t i = 0; const char *word = ok_candidate(input, i); ++i)
         list->append<Suggestion>(*this, i, word);

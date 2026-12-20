@@ -52,7 +52,7 @@ Pushes to `codex/ibus-national-packaging` test Linux only, with Windows and publ
 
 ## Checks and pull requests
 
-- Run **npm ci**, **npm run build** and **cargo test --workspace --locked**. The frontend build regenerates desktop icons from ui/okkhor.svg. The smoke feature uses test storage and simulated dictation. Never distribute a smoke build.
+- Run **npm ci**, **npm run build** and **cargo test --workspace --locked**. The frontend build generates the app and tray icons from ui/okkhor.svg and ui/english.svg. See [artwork exports](desktop/art/README.md) for the paper-cut scene, icons and toolbar. The smoke feature uses test storage and simulated dictation. Never distribute a smoke build.
 - Test a short word one key at a time, then test fast typing, candidate switching, Backspace, Escape, clicking between fields, password exclusion and a language change. Report the target application and OS version. Never attach private text, API keys or personal recordings.
 - Changes to ui/keymap.json must pass the parser test in engine/tests/keymap.rs. Sync docs/assets/keymap.json and check the site in English and Bengali. For new icons also copy ui/okkhor.svg to docs/assets.
 - Preview the site using **npx vite docs --host 127.0.0.1**. The Pages job deploys **docs** after publication. Release links and checksum filenames must match the published assets.
