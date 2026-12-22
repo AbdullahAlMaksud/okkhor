@@ -42,6 +42,36 @@ jobs:
             ! git diff --quiet "$BEFORE" HEAD -- docs benchmarks README.md Okkhor-BN.md; then
             echo "site_only=true" >> "$GITHUB_OUTPUT"
           fi
+  macos:
+    needs: version
+    if: needs.version.outputs.site_only != 'true'
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - name: Set package version
+        env:
+          VERSION: ${{ needs.version.outputs.number }}
+        run: node scripts/release-version.mjs "$VERSION"
+      - name: Build and test both layouts
+        run: |
+          cargo test --locked --release -p okkhor-engine --no-default-features
+          bash scripts/macos.sh --universal
+          bash scripts/check-macos.sh
+          cd build/macos
+          codesign --verify --strict --verbose Okkhor.app
+          lipo Okkhor.app/Contents/MacOS/Okkhor -verify_arch arm64 x86_64
+          shasum -a 256 -c SHA256SUMS-macOS.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Okkhor-macOS
+          path: |
+            build/macos/Okkhor-macOS.zip
+            build/macos/SHA256SUMS-macOS.txt
   linux:
     needs: version
     if: needs.version.outputs.site_only != 'true'

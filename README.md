@@ -108,6 +108,17 @@ Select US, remove the two Bangla sources and run `sudo apt remove okkhor-ibus` o
 
 The [v0.2.0 desktop, Fcitx and bundle](https://github.com/AbdullahAlMaksud/okkhor/releases/tag/v0.2.0) and [signed Flatpak repository](https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref) remain available. Flatpak does not install these IBus sources. Save notes, exit the desktop and disable the old Fcitx entry before switching. You can remove that add-on with `sudo apt remove fcitx5-okkhor` or the user Flatpak with `flatpak uninstall --user org.okkhor.keyboard`. Keep the data directory if you want to reuse your dictionary.
 
+## macOS
+
+On macOS 13 or later with stable Rust and Xcode Command Line Tools, run `bash scripts/macos.sh` from the project root. Extract `build/macos/Okkhor-macOS.zip` and open `install.command` for your account. The default build is signed ad hoc, without a Developer ID or notarization. macOS may block downloaded copies.
+
+In **System Settings → Keyboard → Text Input → Edit**, click **+**, choose **Bangla** and add **Bangla (Okkhor)** for Phonetic. Add **Bangla (BD)** only if you use the National layout. If they do not appear, reopen that list, then try logging out and back in. Switch with the macOS input menu.
+
+- **Phonetic** · Type `ami` for আমি. Use ↑ or ↓ to choose, Return to accept, Space to add a space or Esc to cancel. Type `,,` for ্.
+- **National** · Type `gfmd` for আমি. Use Shift for the upper layer and either Option key for AltGr.
+
+Remove the sources in Keyboard settings and open `uninstall.command` to move the app to the Trash. Your dictionary stays in `~/Library/Application Support/Okkhor`.
+
 ## Windows
 
 Windows x64 requires Microsoft Edge WebView2 Runtime. Save your notes and exit any running copy from the system tray. Choose one download.

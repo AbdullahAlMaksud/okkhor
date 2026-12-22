@@ -11,6 +11,7 @@ Start with stable Rust, Cargo, Git and a C++ compiler. Only Windows and frontend
 | desktop | Tauri windows, tray, credentials, audio capture and transcription |
 | native/windows | Portable helper, isolated input tests and experimental TSF service |
 | native/linux | IBus engine, GNOME extension and legacy Fcitx 5 source |
+| native/macos | InputMethodKit controller, suggestion panel and isolated input tests |
 | docs | Static bilingual GitHub Pages site |
 
 ## Windows x64
@@ -37,6 +38,15 @@ On Ubuntu 24.04 with stable Rust installed, run from the project root.
 For isolated typing tests install `ibus-gtk4 xvfb xauth xdotool x11-utils dbus-x11 xclip gnome-text-editor libglib2.0-bin` and run `python3 scripts/check-linux-input.py --ibus build/linux/okkhor-ibus_amd64.deb`. This extracts the component to a temporary profile and uses Xvfb. Also check GNOME Wayland manually. Use separate, clean systems to test installation and migration. The DEB and ZIP include the same IBus executable and no desktop or speech runtime.
 
 Edit `engine/national.json` for both the Rust engine and Windows scratchpad. Verify key sequences against the [documented sources](THIRD-PARTY.md) and update `engine/src/national.rs` and the packaged typing tests together.
+
+## macOS
+
+Use macOS 13 or later, Xcode Command Line Tools and stable Rust.
+
+    bash scripts/macos.sh
+    bash scripts/check-macos.sh
+
+The tests use a temporary home and do not register an input source. For a universal ZIP, run `bash scripts/macos.sh --universal` with both `aarch64-apple-darwin` and `x86_64-apple-darwin` Rust targets installed. Set `OKKHOR_SIGN_ID` to sign with a Developer ID. The default is ad hoc. Verify the ZIP in `build/macos` with `shasum -a 256 -c SHA256SUMS-macOS.txt`.
 
 ## Keyboard reference
 

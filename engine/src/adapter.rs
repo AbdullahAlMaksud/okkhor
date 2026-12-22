@@ -309,6 +309,26 @@ pub extern "C" fn ok_vertical_suggestions(i: &Input) -> bool {
     i.cfg.vertical_suggestions
 }
 #[no_mangle]
+pub extern "C" fn ok_learning(i: &Input) -> bool {
+    i.cfg.learning
+}
+fn update_setting(i: &mut Input, change: impl Fn(&mut Settings)) {
+    if let Some(db) = &i.db {
+        let mut cfg = settings(db);
+        change(&mut cfg);
+        let _ = save(db, &cfg);
+    }
+    change(&mut i.cfg);
+}
+#[no_mangle]
+pub extern "C" fn ok_set_learning(i: &mut Input, enabled: bool) {
+    update_setting(i, |cfg| cfg.learning = enabled);
+}
+#[no_mangle]
+pub extern "C" fn ok_set_vertical_suggestions(i: &mut Input, vertical: bool) {
+    update_setting(i, |cfg| cfg.vertical_suggestions = vertical);
+}
+#[no_mangle]
 pub extern "C" fn ok_dark(i: &Input) -> bool {
     i.cfg.dark
 }
@@ -357,6 +377,24 @@ pub extern "C" fn ok_poll(i: &mut Input) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn menu_settings_preserve_saved_layout() {
+        let mut i = Input::new(Some(init(Connection::open_in_memory().unwrap()).unwrap()));
+        let mut cfg = Settings::default();
+        cfg.national = true;
+        save(i.db.as_ref().unwrap(), &cfg).unwrap();
+        ok_set_learning(&mut i, false);
+        assert!(!ok_learning(&i));
+        cfg = settings(i.db.as_ref().unwrap());
+        assert!(cfg.national && !cfg.learning);
+        cfg.dark = true;
+        save(i.db.as_ref().unwrap(), &cfg).unwrap();
+        ok_set_vertical_suggestions(&mut i, true);
+        assert!(ok_vertical_suggestions(&i));
+        cfg = settings(i.db.as_ref().unwrap());
+        assert!(cfg.dark && cfg.vertical_suggestions && !cfg.learning);
+        assert!(!i.cfg.national);
+    }
     #[test]
     fn phonetic_commas() {
         for (keys, expected) in [
