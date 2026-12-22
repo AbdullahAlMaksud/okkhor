@@ -41,7 +41,7 @@ Edit `engine/national.json` for both the Rust engine and Windows scratchpad. Ver
 
 ## macOS
 
-Use macOS 13 or later, Xcode Command Line Tools and stable Rust.
+Use stable Rust and Xcode Command Line Tools with the macOS 26 SDK or later. The app itself runs on macOS 13 or later.
 
     bash scripts/macos.sh
     bash scripts/check-macos.sh
@@ -54,11 +54,11 @@ When either layout changes, sync `engine/national.json` and `ui/keymap.json` to 
 
 ## Automatic releases
 
-Pushing a release change to `main` queues both Linux and Windows. Manual runs can opt in to Windows packaging. Pull requests and manual runs build and test without publishing. Only the release job has permission to write repository contents. It publishes the tested commit after Windows, Ubuntu, Debian and Fedora checks succeed, then the site job uploads `docs` with the signed repository. A separate GitHub Pages job checks the uploaded artifact ID and name before deploying. If only deployment fails, re-run the failed job to reuse that upload while it is still available.
+Pushing a release change to `main` queues both Linux and Windows. Manual runs can opt in to Windows packaging. Pull requests and manual runs build and test without publishing. Only the release job has permission to write repository contents. It publishes the tested commit after Windows, macOS, Ubuntu, Debian and Fedora checks succeed, then the site job uploads `docs` with the signed repository. A separate GitHub Pages job checks the uploaded artifact ID and name before deploying. If only deployment fails, re-run the failed job to reuse that upload while it is still available.
 
 The workflow uses the higher of the version in `package.json` and the next patch after the latest stable `vX.Y.Z` tag. It stamps both runners with the same version without pushing another commit. To reproduce a tagged build locally, run `node scripts/release-version.mjs X.Y.Z` before building. A rerun of an already published commit keeps its downloads. To start a new minor or major series, run that command with the intended version and commit the updated metadata.
 
-Pushes to `codex/ibus-national-packaging` test Linux only, with Windows and publication disabled. Run `bash scripts/check-ibus-distro.sh debian` or `bash scripts/check-ibus-distro.sh fedora` after packaging to test in disposable Debian 13 or Fedora 44 containers. The tests install, reinstall and remove the ZIP on both distributions and the DEB on Debian. Release builds publish the IBus DEB, ZIP, Bengali typing guide and `SHA256SUMS.txt` alongside the Windows setup, portable EXE, folder ZIP, optional voice installer and `SHA256SUMS-Windows.txt`. GitHub CLI downloads and verifies all nine assets after publication. The site job verifies the pinned v0.2.0 Flatpak bundle before rebuilding its signed repository at the existing address with the existing signing secret. No new Flatpak version is built. For the archived toolchain see [v0.2.0](https://github.com/AbdullahAlMaksud/okkhor/blob/v0.2.0/CONTRIBUTING.md).
+Pushes to `codex/ibus-national-packaging` test Linux only, with Windows and publication disabled. Run `bash scripts/check-ibus-distro.sh debian` or `bash scripts/check-ibus-distro.sh fedora` after packaging to test in disposable Debian 13 or Fedora 44 containers. The tests install, reinstall and remove the ZIP on both distributions and the DEB on Debian. Release builds publish the IBus DEB, ZIP, Bengali typing guide and `SHA256SUMS.txt` alongside the Windows setup, portable EXE, folder ZIP, optional voice installer and `SHA256SUMS-Windows.txt`, plus the macOS ZIP and `SHA256SUMS-macOS.txt`. GitHub CLI downloads and verifies all eleven assets after publication. The site job verifies the pinned v0.2.0 Flatpak bundle before rebuilding its signed repository at the existing address with the existing signing secret. No new Flatpak version is built. For the archived toolchain see [v0.2.0](https://github.com/AbdullahAlMaksud/okkhor/blob/v0.2.0/CONTRIBUTING.md).
 
 ## Checks and pull requests
 

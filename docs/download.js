@@ -1,14 +1,16 @@
 const tabs = [...document.querySelectorAll('[role="tab"]')];
 function showPlatform() {
   const hash = location.hash;
-  const windows = hash === "#windows" || (!hash && /Windows/i.test(navigator.userAgent));
+  const linuxSection = ["#deb", "#cli", "#zip"].includes(hash);
+  const selected = linuxSection ? "#linux" :
+    tabs.find((tab) => tab.hash === hash)?.hash || "#" + (detectPlatform() || "linux");
   for (const tab of tabs) {
-    const active = tab.hash === (windows ? "#windows" : "#linux");
+    const active = tab.hash === selected;
     tab.setAttribute("aria-selected", String(active));
     tab.tabIndex = active ? 0 : -1;
     document.getElementById(tab.getAttribute("aria-controls")).hidden = !active;
   }
-  if (["#deb", "#cli", "#zip"].includes(hash)) {
+  if (linuxSection) {
     if (hash === "#cli") $(hash).open = true;
     $(hash).scrollIntoView({ behavior: "instant" });
   } else {
@@ -24,9 +26,10 @@ for (const tab of tabs) {
     tab.focus({ preventScroll: true });
   };
   tab.onkeydown = (event) => {
+    const index = tabs.indexOf(tab);
     const target = {
-      ArrowLeft: tabs.find((other) => other !== tab),
-      ArrowRight: tabs.find((other) => other !== tab),
+      ArrowLeft: tabs.at(index - 1),
+      ArrowRight: tabs[(index + 1) % tabs.length],
       Home: tabs[0], End: tabs.at(-1), " ": tab,
     }[event.key];
     if (target) {

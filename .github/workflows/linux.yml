@@ -214,7 +214,7 @@ jobs:
           if-no-files-found: error
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [version, linux, linux-compatibility, windows]
+    needs: [version, linux, linux-compatibility, windows, macos]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -228,6 +228,10 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: Okkhor-Windows-x64
+          path: packages
+      - uses: actions/download-artifact@v8
+        with:
+          name: Okkhor-macOS
           path: packages
       - name: Verify packages and checksums for stable download names
         working-directory: packages
@@ -243,6 +247,8 @@ jobs:
             test "$(head -c2 "$exe")" = MZ
           done
           sha256sum Okkhor-Portable-x64.exe Okkhor-Setup-x64.exe Okkhor-Folder-x64.zip Okkhor-Voice-x64.exe > SHA256SUMS-Windows.txt
+          unzip -tq Okkhor-macOS.zip
+          sha256sum -c SHA256SUMS-macOS.txt
       - name: Publish the tested commit to GitHub Releases
         working-directory: packages
         env:
@@ -268,14 +274,16 @@ jobs:
           - **Ubuntu 24.04 / Debian 13 amd64** — Install `okkhor-ibus_amd64.deb`. Save notes before replacing the old desktop DEB.
           - **Fedora 44 / compatible Linux x86-64** — Extract `Okkhor-IBus-x86_64.zip` and follow INSTALL.md.
           - **বাংলা কী-ম্যাপ ও লেখার নিয়ম** — [Download the four-page PDF](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Layout-BN.pdf).
+          - **macOS 13+** · Extract `Okkhor-macOS.zip`, open `install.command` and add Bangla (Okkhor) in Keyboard settings. The app is not notarized. Check `SHA256SUMS-macOS.txt`.
           - Sign back in. Add Bangla (Okkhor) and Bangla (BD) under Settings → Keyboard. Switch with Super + Space.
           - Turn on Okkhor Suggestions in GNOME Extensions for centred words. Open its preferences for the black panel.
-          - [Linux and Windows downloads](https://abdullahalmaksud.github.io/okkhor/download.html) · [Install or update via GitHub CLI](https://abdullahalmaksud.github.io/okkhor/download.html#cli) · [Previous desktop and Flatpak](https://github.com/AbdullahAlMaksud/okkhor/releases/tag/v0.2.0)
+          - [All downloads](https://abdullahalmaksud.github.io/okkhor/download.html) · [Install or update via GitHub CLI](https://abdullahalmaksud.github.io/okkhor/download.html#cli) · [Previous desktop and Flatpak](https://github.com/AbdullahAlMaksud/okkhor/releases/tag/v0.2.0)
           NOTES
           gh release create "$tag" --target "$GITHUB_SHA" --latest --title "Okkhor $VERSION · অক্ষর" \
             --generate-notes --notes-file notes.md okkhor-ibus_amd64.deb Okkhor-IBus-x86_64.zip \
             Okkhor-Layout-BN.pdf SHA256SUMS.txt \
-            Okkhor-Portable-x64.exe Okkhor-Setup-x64.exe Okkhor-Folder-x64.zip Okkhor-Voice-x64.exe SHA256SUMS-Windows.txt
+            Okkhor-Portable-x64.exe Okkhor-Setup-x64.exe Okkhor-Folder-x64.zip Okkhor-Voice-x64.exe SHA256SUMS-Windows.txt \
+            Okkhor-macOS.zip SHA256SUMS-macOS.txt
       - name: Verify published assets through GitHub CLI
         env:
           GH_TOKEN: ${{ github.token }}
@@ -287,12 +295,15 @@ jobs:
           for delay in 1 3 6 10 20; do
             sleep "$delay"
             if gh release download "v$VERSION" --clobber -p okkhor-ibus_amd64.deb -p SHA256SUMS.txt -p Okkhor-IBus-x86_64.zip -p Okkhor-Layout-BN.pdf \
-              -p Okkhor-Portable-x64.exe -p Okkhor-Setup-x64.exe -p Okkhor-Voice-x64.exe -p Okkhor-Folder-x64.zip -p SHA256SUMS-Windows.txt; then
+              -p Okkhor-Portable-x64.exe -p Okkhor-Setup-x64.exe -p Okkhor-Voice-x64.exe -p Okkhor-Folder-x64.zip -p SHA256SUMS-Windows.txt \
+              -p Okkhor-macOS.zip -p SHA256SUMS-macOS.txt; then
               break
             fi
           done
           cmp ../packages/SHA256SUMS.txt SHA256SUMS.txt
           cmp ../packages/SHA256SUMS-Windows.txt SHA256SUMS-Windows.txt
+          cmp ../packages/SHA256SUMS-macOS.txt SHA256SUMS-macOS.txt
+          sha256sum -c SHA256SUMS-macOS.txt
           sha256sum -c SHA256SUMS-Windows.txt
           sha256sum -c SHA256SUMS.txt
           grep -E '^[0-9a-f]{64}  okkhor-ibus_amd64\.deb$' SHA256SUMS.txt | sha256sum -c -
@@ -353,7 +364,7 @@ jobs:
             grep -Fq "$base/okkhor.flatpakref" "$file"
           done
           grep -Fq 'href="download.html"' docs/index.html
-          for platform in windows linux; do
+          for platform in windows linux macos; do
             grep -Fq "aria-controls=\"panel-$platform\"" docs/download.html
             grep -Fq "id=\"panel-$platform\" role=\"tabpanel\"" docs/download.html
           done

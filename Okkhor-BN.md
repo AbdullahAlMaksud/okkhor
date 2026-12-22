@@ -111,12 +111,16 @@ sudo bash install.sh
 
 ## macOS
 
-macOS ১৩ বা পরের সংস্করণে stable Rust ও Xcode Command Line Tools লাগবে। প্রকল্পের মূল ফোল্ডারে `bash scripts/macos.sh` চালান। `build/macos/Okkhor-macOS.zip` খুলে `install.command` চালালে শুধু আপনার অ্যাকাউন্টে অক্ষর ইনস্টল হবে। ডিফল্ট বিল্ডে অ্যাড হক স্বাক্ষর থাকে। Developer ID ও নোটারাইজেশন না থাকায় ডাউনলোড করা কপি macOS আটকে দিতে পারে।
+macOS ১৩ বা পরের সংস্করণে চলে, Apple silicon ও Intel দুটোতেই। [Okkhor-macOS.zip](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-macOS.zip) নামিয়ে খুলুন, তারপর `install.command` চালান। অক্ষর শুধু আপনার অ্যাকাউন্টে ইনস্টল হবে, অ্যাডমিন পাসওয়ার্ড লাগবে না।
+
+অ্যাপটি নোটারাইজ করা নয়, তাই macOS `install.command` আটকে দিতে পারে। ফাইলটি এই পেজ থেকে নামানো হলে **System Settings → Privacy & Security** খুলে **Open Anyway** চাপুন। এরপর অক্ষরকেও আটকালে একইভাবে অনুমতি দিয়ে `install.command` আবার চালান। নিজে বিল্ড করতে [CONTRIBUTING.md](CONTRIBUTING.md) দেখুন।
 
 **System Settings → Keyboard → Text Input → Edit**-এ **+** চেপে ফোনেটিকের জন্য **Bangla (Okkhor)** যোগ করুন। জাতীয় লেআউট ব্যবহার করলে তবেই **Bangla (BD)** যোগ করুন। তালিকায় না দেখালে তালিকাটি আবার খুলুন, তাতেও না এলে লগ আউট করে আবার লগ ইন করুন। macOS-এর ইনপুট মেনু থেকে কিবোর্ড বদলান।
 
 - **ফোনেটিক** · আমি লিখতে `ami` চাপুন। ↑ বা ↓ দিয়ে বানান বাছুন। Return চাপলে শব্দটি বসবে, Space চাপলে সঙ্গে একটি স্পেসও বসবে। বাতিল করতে Esc আর হসন্তের জন্য `,,` চাপুন।
 - **জাতীয়** · আমি লিখতে `gfmd` চাপুন। ওপরের সারির চিহ্নের জন্য Shift আর AltGr-এর জন্য যেকোনো পাশের Option চাপুন।
+
+macOS ২৬ বা পরের সংস্করণে যেকোনো অ্যাপে দুই লেআউটেই **Control+Option+V** চেপে কথা বলা শুরু করুন। একই চাবি আবার চাপলে লেখা বসবে। বাতিল করতে **Esc** চাপুন। ৬০ সেকেন্ড পর রেকর্ডিং নিজে থেকেই থামবে। মডেল না থাকলে অক্ষরের মেনু থেকে **Download Bangla voice model** বেছে একবার Apple থেকে নামিয়ে নিন। অডিও ম্যাকেই থাকে। বাংলাদেশের উচ্চারণে নির্ভুলতা এখনো মাপা হয়নি।
 
 সরাতে Keyboard সেটিংস থেকে ইনপুট সোর্স দুটি বাদ দিয়ে `uninstall.command` চালান। অ্যাপটি Trash-এ যাবে। আপনার অভিধান `~/Library/Application Support/Okkhor` ফোল্ডারেই থাকবে।
 
