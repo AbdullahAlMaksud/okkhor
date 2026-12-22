@@ -14,6 +14,7 @@
   <key>CFBundleIconFile</key><string>Okkhor.icns</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>LSUIElement</key><true/>
+  <key>NSMicrophoneUsageDescription</key><string>Okkhor uses the microphone for Bangla voice typing. Audio is processed on this Mac.</string>
   <key>NSPrincipalClass</key><string>NSApplication</string>
   <key>InputMethodConnectionName</key>
   <string>org.okkhor.inputmethod.Okkhor_Connection</string>

@@ -23,6 +23,7 @@ fi
 
 mkdir -p "$out"
 slices=()
+voices=()
 for arch in "${archs[@]}"; do
   lib=${CARGO_TARGET_DIR:-target}
   args=(--locked --release -p okkhor-engine --no-default-features)
@@ -33,14 +34,18 @@ for arch in "${archs[@]}"; do
   fi
   cargo build "${args[@]}"
   clang++ -arch "$arch" -std=c++17 -Wall -Wextra -Werror -O2 -fobjc-arc -Wl,-dead_strip \
-    native/macos/{main,Controller,Candidates}.mm "$lib/release/libokkhor_engine.a" \
+    native/macos/{main,Controller,Candidates,Voice}.mm "$lib/release/libokkhor_engine.a" \
     -framework AppKit -framework InputMethodKit -framework Carbon -o "$out/Okkhor-$arch"
+  swiftc -O -target "$arch-apple-macosx13.0" native/macos/voice.swift -o "$out/voice-$arch"
+  voices+=("$out/voice-$arch")
   slices+=("$out/Okkhor-$arch")
 done
 
 rm -rf "$app"
 mkdir -p "$resources" "$(dirname "$bin")"
 lipo -create "${slices[@]}" -output "$bin"
+voice=$(dirname "$bin")/okkhor-voice
+lipo -create "${voices[@]}" -output "$voice"
 sed "s/@VERSION@/$version/g" native/macos/Info.plist.in > "$app/Contents/Info.plist"
 cp -R native/macos/*.lproj "$resources/"
 plutil -lint "$app/Contents/Info.plist" "$resources"/*.lproj/InfoPlist.strings
@@ -56,7 +61,9 @@ done
 iconutil -c icns "$icons" -o "$resources/Okkhor.icns"
 # macOS tints menu icons by their alpha channel, so the letters are cut out of the tile.
 cp native/macos/{Phonetic,National}.pdf "$resources/"
-codesign --force --options runtime --sign "${OKKHOR_SIGN_ID:--}" "$app"
+for item in "$voice" "$app"; do
+  codesign --force --options runtime --entitlements native/macos/voice.entitlements --sign "${OKKHOR_SIGN_ID:--}" "$item"
+done
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 ditto "$app" "$stage/Okkhor.app"

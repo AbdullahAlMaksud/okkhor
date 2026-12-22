@@ -57,6 +57,7 @@ static NSScreen *screenAt(NSPoint point) {
   NSCache<NSString *, NSValue *> *sizes;
   NSRect last;
   BOOL queued;
+  NSString *label;
   Input *input;
   __weak OkkhorInputController *controller;
 }
@@ -67,7 +68,13 @@ static NSScreen *screenAt(NSPoint point) {
   if (window.visible) [window orderOut:nil];
 }
 
+- (void)label:(NSString *)text controller:(OkkhorInputController *)client {
+  [self update:nullptr controller:client];
+  label = text;
+}
+
 - (void)update:(Input *)next controller:(OkkhorInputController *)client {
+  label = nil;
   input = next;
   controller = client;
   view.controller = nil;
@@ -113,9 +120,12 @@ static NSScreen *screenAt(NSPoint point) {
 
   NSMutableArray *words = [NSMutableArray array];
   NSMutableArray *cells = [NSMutableArray array];
-  bool vertical = ok_vertical_suggestions(input);
+  bool vertical = !label && ok_vertical_suggestions(input);
   CGFloat width = 0, height = 0;
-  for (NSUInteger i = 0; const char *s = ok_candidate(input, i); ++i) {
+  for (NSUInteger i = 0; ; ++i) {
+    if (label && i) break;
+    const char *s = label ? label.UTF8String : ok_candidate(input, i);
+    if (!s) break;
     NSString *word = @(s);
     NSValue *cached = [sizes objectForKey:word];
     if (!cached) {
@@ -130,7 +140,7 @@ static NSScreen *screenAt(NSPoint point) {
     [words addObject:word];
     [cells addObject:[NSValue valueWithRect:cell]];
   }
-  NSUInteger selected = ok_selected(input);
+  NSUInteger selected = label ? 0 : ok_selected(input);
   if (selected >= words.count) return;
   width = MIN(width, NSWidth(bounds));
   height = MIN(height, NSHeight(bounds));
@@ -147,8 +157,8 @@ static NSScreen *screenAt(NSPoint point) {
   y = MIN(MAX(y, NSMinY(bounds)), NSMaxY(bounds) - height);
   view.words = words;
   view.cells = cells;
-  view.selected = selected;
-  view.controller = target;
+  view.selected = label ? NSNotFound : selected;
+  view.controller = label ? nil : target;
   window.level = level;
   [window setFrame:NSMakeRect(x, y, width, height) display:NO];
   view.needsDisplay = YES;

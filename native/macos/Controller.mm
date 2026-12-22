@@ -1,3 +1,4 @@
+#import "Voice.h"
 #import "Controller.h"
 #import "Candidates.h"
 #import <Carbon/Carbon.h>
@@ -27,12 +28,13 @@ static Input *engine(bool national) {
 }
 
 + (void)sourceChanged:(NSNotification *)notification {
-  if (!owner) return;
+  if (!owner && !Voice.active) return;
   auto source = TISCopyCurrentKeyboardInputSource();
   if (!source) return;
   NSString *bundle = (__bridge NSString *)TISGetInputSourceProperty(source, kTISPropertyBundleID);
   if (![bundle isEqual:NSBundle.mainBundle.bundleIdentifier])
     [owner discard];
+  [Voice.active finish:YES];
   CFRelease(source);
 }
 
@@ -49,6 +51,8 @@ static Input *engine(bool national) {
 }
 
 - (void)activateServer:(id)sender {
+  if (Voice.active && (Voice.active.owner != self || Voice.active.client != sender || self.secure))
+    [Voice.active finish:!self.secure];
   if ([self secure]) [owner discard];
   else if (owner != self) [owner commitComposition:nil];
   [sender overrideKeyboardWithKeyboardNamed:@"com.apple.keylayout.US"];
@@ -91,6 +95,7 @@ static Input *engine(bool national) {
 }
 
 - (void)commitComposition:(id)sender {
+  if (Voice.active.owner == self) [Voice.active finish:YES];
   if (owner != self) return;
   if ([self secure]) [self discard];
   else if (ok_key(engine(national), 260, true)) [self render];
@@ -118,11 +123,25 @@ static Input *engine(bool national) {
 - (BOOL)handleEvent:(NSEvent *)event client:(id)sender {
   if (event.type != NSEventTypeKeyDown) return NO;
   if ([self secure]) {
+    [Voice.active finish:NO];
     [owner discard];
     return NO;
   }
   if (owner != self) [owner commitComposition:nil];
   auto flags = event.modifierFlags;
+  if (Voice.active && (Voice.active.owner != self || Voice.active.client != sender))
+    [Voice.active finish:YES];
+  auto shortcut = NSEventModifierFlagControl | NSEventModifierFlagOption;
+  if (event.keyCode == kVK_ANSI_V &&
+      (flags & (shortcut | NSEventModifierFlagCommand | NSEventModifierFlagShift)) == shortcut) {
+    if (!event.isARepeat) [self voice:nil];
+    return YES;
+  }
+  if (Voice.active) {
+    BOOL cancel = event.keyCode == kVK_Escape;
+    [Voice.active finish:!cancel];
+    if (cancel) return YES;
+  }
   bool option = flags & NSEventModifierFlagOption;
   if ((flags & (NSEventModifierFlagCommand | NSEventModifierFlagControl)) ||
       (option && !national)) {
@@ -177,6 +196,17 @@ static Input *engine(bool national) {
   return YES;
 }
 
+- (void)voice:(id)sender {
+  if (self.secure) return [Voice.active finish:NO];
+  if (Voice.active.owner == self) return [Voice.active stop];
+  [Voice.active finish:YES];
+  [owner commitComposition:nil];
+  if (!panel) panel = [Candidates new];
+  [Voice start:self panel:panel];
+}
+
+- (void)downloadVoice:(id)sender { [Voice install]; }
+
 - (NSMenu *)menu {
   NSMenu *menu = [NSMenu new];
   auto input = engine(false);
@@ -184,6 +214,7 @@ static Input *engine(bool national) {
            keyEquivalent:@""].state = ok_vertical_suggestions(input);
   [menu addItemWithTitle:@"Remember my choices" action:@selector(learning:)
            keyEquivalent:@""].state = ok_learning(input);
+  [Voice menu:menu];
   [menu addItemWithTitle:@"Key map and guide" action:@selector(guide:) keyEquivalent:@""];
   NSString *version = [NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"];
   [menu addItemWithTitle:[@"Okkhor " stringByAppendingString:version ?: @""]

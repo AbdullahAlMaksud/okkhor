@@ -95,9 +95,13 @@ static void fuzz(TestController *c, Client *client) {
   assert(ms[9899] <= 4);
 }
 
+#include <sys/stat.h>
+#include "test-voice.mm"
+
 int main() {
   @autoreleasepool {
     [NSApplication sharedApplication];
+    fake(@"exit 1");
     Client *a = [Client new], *b = [Client new];
     TestController *c = [TestController new];
     c.fake = a;
@@ -175,7 +179,7 @@ int main() {
     assert(!key(d, 0, kVK_UpArrow) && [b.text hasSuffix:@"্"] && !b.marked.length);
     [a.text setString:@""];
     type(c, "ami");
-    assert(!a.queries && c.menu.numberOfItems == 4);
+    assert(!a.queries && c.menu.numberOfItems == 6);
     [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.05]];
     assert(a.queries == 1);
     for (NSWindow *window in NSApp.windows) {
@@ -192,5 +196,6 @@ int main() {
     [c deactivateServer:a];
     assert(!a.marked.length);
     fuzz(c, a);
+    voiceTests(c, d);
   }
 }
