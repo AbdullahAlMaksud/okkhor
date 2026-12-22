@@ -369,6 +369,11 @@ jobs:
             grep -Fq "id=\"panel-$platform\" role=\"tabpanel\"" docs/download.html
           done
           for file in docs/*.js; do node --check "$file"; done
+      - name: Version style and script links
+        # Pages caches files for 10 minutes. Without this, a new page can load an old style or script.
+        run: |
+          sed -Ei "s/(href|src)=\"([a-z]+\.(css|js))\"/\1=\"\2?v=${GITHUB_SHA::7}\"/" docs/*.html
+          ! grep -E '(href|src)="[a-z]+\.(css|js)"' docs/*.html
       - id: site_name
         run: echo "name=github-pages-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - id: upload
