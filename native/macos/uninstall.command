@@ -2,8 +2,10 @@
 set -euo pipefail
 app="$HOME/Library/Input Methods/Okkhor.app"
 if [[ -d "$app" ]]; then
-  [[ ! -L "$app" ]]
-  [[ $(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist") == org.okkhor.inputmethod.Okkhor ]]
+  if [[ -L "$app" || $(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist") != org.okkhor.inputmethod.Okkhor ]]; then
+    echo "$app is not Okkhor. Nothing was changed."
+    exit 1
+  fi
   ps -axww -o pid=,comm= | while read -r pid path; do
     if [[ "$path" == "$app/Contents/MacOS/Okkhor" ]]; then kill "$pid"; fi
   done
