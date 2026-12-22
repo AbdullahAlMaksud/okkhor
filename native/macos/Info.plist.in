@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+ "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleIdentifier</key><string>org.okkhor.inputmethod.Okkhor</string>
+  <key>CFBundleExecutable</key><string>Okkhor</string>
+  <key>CFBundleName</key><string>Okkhor</string>
+  <key>CFBundleDisplayName</key><string>Okkhor</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleVersion</key><string>@VERSION@</string>
+  <key>CFBundleShortVersionString</key><string>@VERSION@</string>
+  <key>CFBundleIconFile</key><string>Okkhor.icns</string>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>LSUIElement</key><true/>
+  <key>NSMicrophoneUsageDescription</key><string>Okkhor uses the microphone for Bangla voice typing. Audio is processed on this Mac.</string>
+  <key>NSPrincipalClass</key><string>NSApplication</string>
+  <key>InputMethodConnectionName</key>
+  <string>org.okkhor.inputmethod.Okkhor_Connection</string>
+  <key>InputMethodServerControllerClass</key><string>OkkhorInputController</string>
+  <key>TISInputSourceID</key><string>org.okkhor.inputmethod.Okkhor</string>
+  <key>TISIntendedLanguage</key><string>bn</string>
+  <key>tsInputMethodCharacterRepertoireKey</key><array><string>Beng</string></array>
+  <key>tsInputMethodIconFileKey</key><string>Phonetic.pdf</string>
+  <key>ComponentInputModeDict</key><dict>
+    <key>tsInputModeListKey</key><dict>
+      <key>org.okkhor.inputmethod.Okkhor.Phonetic</key><dict>
+        <key>TISInputSourceID</key><string>org.okkhor.inputmethod.Okkhor.Phonetic</string>
+        <key>TISIntendedLanguage</key><string>bn</string>
+        <key>tsInputModeScriptKey</key><string>smBengali</string>
+        <key>tsInputModeDefaultStateKey</key><true/>
+        <key>tsInputModeIsVisibleKey</key><true/>
+        <key>tsInputModePrimaryInScriptKey</key><true/>
+        <key>tsInputModeMenuIconFileKey</key><string>Phonetic.pdf</string>
+        <key>tsInputModePaletteIconFileKey</key><string>Phonetic.pdf</string>
+      </dict>
+      <key>org.okkhor.inputmethod.Okkhor.National</key><dict>
+        <key>TISInputSourceID</key><string>org.okkhor.inputmethod.Okkhor.National</string>
+        <key>TISIntendedLanguage</key><string>bn</string>
+        <key>tsInputModeScriptKey</key><string>smBengali</string>
+        <key>tsInputModeDefaultStateKey</key><false/>
+        <key>tsInputModeIsVisibleKey</key><true/>
+        <key>tsInputModePrimaryInScriptKey</key><false/>
+        <key>tsInputModeMenuIconFileKey</key><string>National.pdf</string>
+        <key>tsInputModePaletteIconFileKey</key><string>National.pdf</string>
+      </dict>
+    </dict>
+    <key>tsVisibleInputModeOrderedArrayKey</key><array>
+      <string>org.okkhor.inputmethod.Okkhor.Phonetic</string>
+      <string>org.okkhor.inputmethod.Okkhor.National</string>
+    </array>
+  </dict>
+</dict></plist>

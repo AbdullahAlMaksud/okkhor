@@ -11,6 +11,7 @@ Start with stable Rust, Cargo, Git and a C++ compiler. Only Windows and frontend
 | desktop | Tauri windows, tray, credentials, audio capture and transcription |
 | native/windows | Portable helper, isolated input tests and experimental TSF service |
 | native/linux | IBus engine, GNOME extension and legacy Fcitx 5 source |
+| native/macos | InputMethodKit controller, suggestion panel and isolated input tests |
 | docs | Static bilingual GitHub Pages site |
 
 ## Windows x64
@@ -38,17 +39,26 @@ For isolated typing tests install `ibus-gtk4 xvfb xauth xdotool x11-utils dbus-x
 
 Edit `engine/national.json` for both the Rust engine and Windows scratchpad. Verify key sequences against the [documented sources](THIRD-PARTY.md) and update `engine/src/national.rs` and the packaged typing tests together.
 
+## macOS
+
+Use stable Rust and Xcode Command Line Tools with the macOS 26 SDK or later. The app itself runs on macOS 13 or later.
+
+    bash scripts/macos.sh
+    bash scripts/check-macos.sh
+
+The tests use a temporary home and do not register an input source. For a universal ZIP, run `bash scripts/macos.sh --universal` with both `aarch64-apple-darwin` and `x86_64-apple-darwin` Rust targets installed. Set `OKKHOR_SIGN_ID` to sign with a Developer ID. The default is ad hoc. Verify the ZIP in `build/macos` with `shasum -a 256 -c SHA256SUMS-macOS.txt`.
+
 ## Keyboard reference
 
 When either layout changes, sync `engine/national.json` and `ui/keymap.json` to the corresponding files in `docs/assets/`. On Ubuntu install `fonts-noto-core fonts-noto-mono poppler-utils` and use a virtual environment with `reportlab==4.4.10` and `uharfbuzz==0.57.0`. Run `python3 scripts/typing-guide.py`, render the four pages with `pdftoppm -png output/pdf/Okkhor-Layout-BN.pdf /tmp/okkhor-page`, and review Bengali conjuncts and punctuation before copying the result to `docs/Okkhor-Layout-BN.pdf`. The package script copies this exact file into the release and hashes it alongside the two installers.
 
 ## Automatic releases
 
-Pushing a release change to `main` queues both Linux and Windows. Manual runs can opt in to Windows packaging. Pull requests and manual runs build and test without publishing. Only the release job has permission to write repository contents. It publishes the tested commit after Windows, Ubuntu, Debian and Fedora checks succeed, then the site job uploads `docs` with the signed repository. A separate GitHub Pages job checks the uploaded artifact ID and name before deploying. If only deployment fails, re-run the failed job to reuse that upload while it is still available.
+Pushing a release change to `main` queues both Linux and Windows. Manual runs can opt in to Windows packaging. Pull requests and manual runs build and test without publishing. Only the release job has permission to write repository contents. It publishes the tested commit after Windows, macOS, Ubuntu, Debian and Fedora checks succeed, then the site job uploads `docs` with the signed repository. A separate GitHub Pages job checks the uploaded artifact ID and name before deploying. If only deployment fails, re-run the failed job to reuse that upload while it is still available.
 
 The workflow uses the higher of the version in `package.json` and the next patch after the latest stable `vX.Y.Z` tag. It stamps both runners with the same version without pushing another commit. To reproduce a tagged build locally, run `node scripts/release-version.mjs X.Y.Z` before building. A rerun of an already published commit keeps its downloads. To start a new minor or major series, run that command with the intended version and commit the updated metadata.
 
-Pushes to `codex/ibus-national-packaging` test Linux only, with Windows and publication disabled. Run `bash scripts/check-ibus-distro.sh debian` or `bash scripts/check-ibus-distro.sh fedora` after packaging to test in disposable Debian 13 or Fedora 44 containers. The tests install, reinstall and remove the ZIP on both distributions and the DEB on Debian. Release builds publish the IBus DEB, ZIP, Bengali typing guide and `SHA256SUMS.txt` alongside the Windows setup, portable EXE, folder ZIP, optional voice installer and `SHA256SUMS-Windows.txt`. GitHub CLI downloads and verifies all nine assets after publication. The site job verifies the pinned v0.2.0 Flatpak bundle before rebuilding its signed repository at the existing address with the existing signing secret. No new Flatpak version is built. For the archived toolchain see [v0.2.0](https://github.com/AbdullahAlMaksud/okkhor/blob/v0.2.0/CONTRIBUTING.md).
+Pushes to `codex/ibus-national-packaging` test Linux only, with Windows and publication disabled. Run `bash scripts/check-ibus-distro.sh debian` or `bash scripts/check-ibus-distro.sh fedora` after packaging to test in disposable Debian 13 or Fedora 44 containers. The tests install, reinstall and remove the ZIP on both distributions and the DEB on Debian. Release builds publish the IBus DEB, ZIP, Bengali typing guide and `SHA256SUMS.txt` alongside the Windows setup, portable EXE, folder ZIP, optional voice installer and `SHA256SUMS-Windows.txt`, plus the macOS ZIP and `SHA256SUMS-macOS.txt`. GitHub CLI downloads and verifies all eleven assets after publication. The site job verifies the pinned v0.2.0 Flatpak bundle before rebuilding its signed repository at the existing address with the existing signing secret. No new Flatpak version is built. For the archived toolchain see [v0.2.0](https://github.com/AbdullahAlMaksud/okkhor/blob/v0.2.0/CONTRIBUTING.md).
 
 ## Checks and pull requests
 

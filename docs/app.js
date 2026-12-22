@@ -1,6 +1,6 @@
 // Keep links shared before the download page was added.
 function followDownloadLink() {
-  if (["#linux", "#windows", "#deb", "#zip", "#cli"].includes(location.hash)) {
+  if (["#linux", "#windows", "#macos", "#deb", "#zip", "#cli"].includes(location.hash)) {
     location.replace("download.html" + location.hash);
   } else if (["#guide", "#map"].includes(location.hash)) {
     $(location.hash).open = true;
@@ -8,6 +8,20 @@ function followDownloadLink() {
 }
 followDownloadLink();
 window.addEventListener("hashchange", followDownloadLink);
+const platform = detectPlatform();
+if (platform) {
+  for (const link of document.querySelectorAll(".downloads a")) {
+    const active = link.hash === "#" + platform;
+    link.classList.toggle("alt", !active);
+    if (active) {
+      $("#computer strong").textContent = link.textContent.trim();
+      $("#computer").hidden = false;
+      link.setAttribute("aria-describedby", "computer");
+    }
+  }
+  $("#compare ." + platform).classList.add("current");
+}
+
 let layouts = {}, layout = "phonetic";
 let groups = [],
   selected = 0;

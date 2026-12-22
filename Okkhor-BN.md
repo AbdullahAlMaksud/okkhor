@@ -109,6 +109,21 @@ sudo bash install.sh
 
 [পুরোনো ডেস্কটপ, Fcitx ও Flatpak](https://github.com/AbdullahAlMaksud/okkhor/releases/tag/v0.2.0) এবং [সাইন করা Flatpak রিপোজিটরি](https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref) আলাদা আছে। Flatpak দিয়ে নতুন IBus সোর্স যোগ হয় না। স্থানান্তরের আগে লেখা সেভ করে পুরোনো অ্যাপ ও Fcitx-এ Okkhor বন্ধ করুন। প্রয়োজন হলে `sudo apt remove fcitx5-okkhor` বা `flatpak uninstall --user org.okkhor.keyboard` চালান। অভিধান রাখতে ডেটা ফোল্ডার মুছবেন না।
 
+## macOS
+
+macOS ১৩ বা পরের সংস্করণে চলে, Apple silicon ও Intel দুটোতেই। [Okkhor-macOS.zip](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-macOS.zip) নামিয়ে খুলুন, তারপর `install.command` চালান। অক্ষর শুধু আপনার অ্যাকাউন্টে ইনস্টল হবে, অ্যাডমিন পাসওয়ার্ড লাগবে না।
+
+অ্যাপটি নোটারাইজ করা নয়, তাই macOS `install.command` আটকে দিতে পারে। ফাইলটি এই পেজ থেকে নামানো হলে **System Settings → Privacy & Security** খুলে **Open Anyway** চাপুন। এরপর অক্ষরকেও আটকালে একইভাবে অনুমতি দিয়ে `install.command` আবার চালান। নিজে বিল্ড করতে [CONTRIBUTING.md](CONTRIBUTING.md) দেখুন।
+
+**System Settings → Keyboard → Text Input → Edit**-এ **+** চেপে ফোনেটিকের জন্য **Bangla (Okkhor)** যোগ করুন। জাতীয় লেআউট ব্যবহার করলে তবেই **Bangla (BD)** যোগ করুন। তালিকায় না দেখালে তালিকাটি আবার খুলুন, তাতেও না এলে লগ আউট করে আবার লগ ইন করুন। macOS-এর ইনপুট মেনু থেকে কিবোর্ড বদলান।
+
+- **ফোনেটিক** · আমি লিখতে `ami` চাপুন। ↑ বা ↓ দিয়ে বানান বাছুন। Return চাপলে শব্দটি বসবে, Space চাপলে সঙ্গে একটি স্পেসও বসবে। বাতিল করতে Esc আর হসন্তের জন্য `,,` চাপুন।
+- **জাতীয়** · আমি লিখতে `gfmd` চাপুন। ওপরের সারির চিহ্নের জন্য Shift আর AltGr-এর জন্য যেকোনো পাশের Option চাপুন।
+
+macOS ২৬ বা পরের সংস্করণে যেকোনো অ্যাপে দুই লেআউটেই **Control+Option+V** চেপে কথা বলা শুরু করুন। একই চাবি আবার চাপলে লেখা বসবে। বাতিল করতে **Esc** চাপুন। ৬০ সেকেন্ড পর রেকর্ডিং নিজে থেকেই থামবে। মডেল না থাকলে অক্ষরের মেনু থেকে **Download Bangla voice model** বেছে একবার Apple থেকে নামিয়ে নিন। অডিও ম্যাকেই থাকে। বাংলাদেশের উচ্চারণে নির্ভুলতা এখনো মাপা হয়নি।
+
+সরাতে Keyboard সেটিংস থেকে ইনপুট সোর্স দুটি বাদ দিয়ে `uninstall.command` চালান। অ্যাপটি Trash-এ যাবে। আপনার অভিধান `~/Library/Application Support/Okkhor` ফোল্ডারেই থাকবে।
+
 ## Windows
 
 Windows x64-এ Microsoft Edge WebView2 Runtime লাগবে। খাতার লেখা রেখে সিস্টেম ট্রে থেকে আগের কপিটি বন্ধ করুন।

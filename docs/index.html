@@ -3,15 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>অক্ষর · Okkhor | বাংলা ফোনেটিক ও জাতীয় কীবোর্ড</title>
+    <title>অক্ষর · Okkhor | Windows, Linux ও macOS-এর জন্য বাংলা ফোনেটিক ও জাতীয় কীবোর্ড</title>
     <meta
       name="description"
-      content="Okkhor is a Bangla keyboard with Phonetic and National layouts for Linux IBus. Try typing in Bangla, explore both layouts, and download Okkhor for Linux or Windows x64."
+      content="Okkhor is a Bangla keyboard with Phonetic and National layouts for Windows, Linux and macOS. Try typing in Bangla and explore both layouts."
     />
     <link rel="icon" href="assets/okkhor.svg" />
     <link rel="stylesheet" href="style.css" />
     <script defer src="language.js"></script>
     <script defer src="phonetic.js"></script>
+    <script defer src="platform.js"></script>
     <script defer src="app.js"></script>
     <script defer src="typing.js"></script>
   </head>
@@ -21,6 +22,7 @@
         <a class="brand" href="./" aria-label="অক্ষর"><img src="assets/okkhor.svg" width="48" height="48" alt="" />অক্ষর</a>
         <nav>
           <a href="#try" data-en="Try typing">টাইপ করে দেখুন</a>
+          <a href="#compare" data-en="Compare">তুলনা</a>
           <a href="#faq" data-en="FAQ">জিজ্ঞাসা</a>
         </nav>
         <div class="language">
@@ -35,7 +37,7 @@
         <div class="wrap intro">
           <div class="headline">
             <h1><span data-en="Write Bangla">বাংলা লিখুন</span><br><span data-en="at your pace">নিজের ছন্দে</span><i aria-hidden="true"></i></h1>
-            <p data-en="A Bangla keyboard for Windows and Linux.">উইন্ডোজ ও লিনাক্সের জন্য বাংলা কীবোর্ড।</p>
+            <p data-en="A Bangla keyboard for Windows, Linux and macOS.">উইন্ডোজ, লিনাক্স ও macOS-এর জন্য বাংলা কীবোর্ড।</p>
             <a class="more" href="download.html#windows" data-en="v0.5.2 · New icons and three toolbar sizes →">v0.5.2 · নতুন আইকন ও তিন মাপের টুলবার →</a>
             <div class="downloads">
               <a class="cta" href="download.html#windows">
@@ -54,7 +56,13 @@
                 Linux
                 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#download-icon"/></svg>
               </a>
+              <a class="cta alt" href="download.html#macos">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M4 16 1 20h22l-3-4"/></svg>
+                macOS
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#download-icon"/></svg>
+              </a>
             </div>
+            <small id="computer" hidden><span data-en="Your computer:">আপনার কম্পিউটার:</span> <strong></strong></small>
           </div>
           <img class="keycaps" src="assets/keycaps.webp" alt="" fetchpriority="high" width="1536" height="1414" />
         </div>
@@ -123,6 +131,81 @@
         </div>
       </section>
 
+      <section class="wrap" id="compare">
+        <h2 id="compare-title" data-en="Compare features">কোথায় কী পাবেন</h2>
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="compare-title">
+          <table aria-labelledby="compare-title">
+            <colgroup><col><col class="windows"><col class="linux"><col class="macos"></colgroup>
+            <thead><tr>
+              <th scope="col" data-en="Feature">সুবিধা</th>
+              <th scope="col">Windows</th><th scope="col">Linux</th><th scope="col">macOS</th>
+            </tr></thead>
+            <tbody>
+              <tr>
+                <th scope="row" data-en="Phonetic and National layouts">ফোনেটিক ও জাতীয় লেআউট</th>
+                <td><span aria-hidden="true">✓</span><span class="sr-only" data-en="Yes">আছে</span></td>
+                <td><span aria-hidden="true">✓</span><span class="sr-only" data-en="Yes">আছে</span></td>
+                <td><span aria-hidden="true">✓</span><span class="sr-only" data-en="Yes">আছে</span></td>
+              </tr>
+              <tr>
+                <th scope="row" data-en="Offline word suggestions">ইন্টারনেট ছাড়াই শব্দের সাজেশন</th>
+                <td><span aria-hidden="true">✓</span><span class="sr-only" data-en="Yes">আছে</span></td>
+                <td><span aria-hidden="true">✓</span><span class="sr-only" data-en="Yes">আছে</span></td>
+                <td><span aria-hidden="true">✓</span><span class="sr-only" data-en="Yes">আছে</span></td>
+              </tr>
+              <tr>
+                <th scope="row" data-en="Remembers your spelling choices">আপনার বেছে নেওয়া বানান মনে রাখে</th>
+                <td><span aria-hidden="true">✓</span><span class="sr-only" data-en="Yes">আছে</span></td>
+                <td><span aria-hidden="true">✓</span><span class="sr-only" data-en="Yes">আছে</span></td>
+                <td><span aria-hidden="true">✓</span><span class="sr-only" data-en="Yes">আছে</span></td>
+              </tr>
+              <tr>
+                <th scope="row" data-en="Suggestions in a row or a column">সাজেশন পাশাপাশি বা ওপর-নিচে</th>
+                <td><span aria-hidden="true">✓</span><span class="sr-only" data-en="Yes">আছে</span></td>
+                <td data-en="Row only">শুধু পাশাপাশি</td>
+                <td><span aria-hidden="true">✓</span><span class="sr-only" data-en="Yes">আছে</span></td>
+              </tr>
+              <tr>
+                <th scope="row" data-en="Voice typing">ভয়েস টাইপিং</th>
+                <td data-en="Offline or cloud with an add-on">অ্যাড-অন দিয়ে অফলাইনে বা ক্লাউডে</td>
+                <td class="no" data-en="No">নেই</td>
+                <td data-en="On this Mac from macOS 26">macOS 26 থেকে এই ম্যাকেই</td>
+              </tr>
+              <tr>
+                <th scope="row" data-en="Writing pad and key map in the app">অ্যাপেই খাতা ও কী-ম্যাপ</th>
+                <td><span aria-hidden="true">✓</span><span class="sr-only" data-en="Yes">আছে</span></td>
+                <td class="no" data-en="No">নেই</td>
+                <td class="no" data-en="No">নেই</td>
+              </tr>
+              <tr>
+                <th scope="row" data-en="Floating toolbar and color themes">ফ্লোটিং টুলবার ও রঙের থিম</th>
+                <td><span aria-hidden="true">✓</span><span class="sr-only" data-en="Yes">আছে</span></td>
+                <td class="no" data-en="No">নেই</td>
+                <td class="no" data-en="No">নেই</td>
+              </tr>
+              <tr>
+                <th scope="row" data-en="Switch language">ভাষা বদলাতে</th>
+                <td>F12</td>
+                <td>Super + Space</td>
+                <td data-en="Ctrl + Space or the Globe key">Ctrl + Space বা Globe কী</td>
+              </tr>
+              <tr>
+                <th scope="row" data-en="Install without an admin password">অ্যাডমিন পাসওয়ার্ড ছাড়াই ইনস্টল</th>
+                <td><span aria-hidden="true">✓</span><span class="sr-only" data-en="Yes">আছে</span></td>
+                <td class="no" data-en="No">নেই</td>
+                <td><span aria-hidden="true">✓</span><span class="sr-only" data-en="Yes">আছে</span></td>
+              </tr>
+              <tr>
+                <th scope="row" data-en="Works on">যেসব কম্পিউটারে চলে</th>
+                <td>Windows x64</td>
+                <td data-en="Ubuntu 24.04, Debian 13 and Fedora 44 on x86-64">Ubuntu 24.04, Debian 13 ও Fedora 44 (x86-64)</td>
+                <td data-en="macOS 13 or later on Apple silicon and Intel">Apple silicon ও Intel ম্যাকে macOS 13 বা পরের সংস্করণ</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <section class="wrap why" id="windows-test">
         <div>
           <h2 data-en="Windows 11 memory test · v0.5.0">উইন্ডোজ ১১-এ মেমোরি পরীক্ষা · v0.5.0</h2>
@@ -157,7 +240,7 @@
         <div>
           <details>
             <summary data-en="Which operating systems does Okkhor support?">অক্ষর কোন কোন অপারেটিং সিস্টেমে চলে?</summary>
-            <p data-en="The IBus keyboard runs on compatible 64-bit Linux systems, including Ubuntu 24.04, Debian 13 and Fedora 44. Windows x64 users can choose Setup, Portable or a ZIP. Voice typing is an optional Windows add-on.">৬৪-বিট Ubuntu 24.04, Debian 13 ও Fedora 44-সহ IBus সমর্থিত লিনাক্সে চলে। Windows x64-এর জন্য সেটআপ, পোর্টেবল বা ZIP বেছে নিন। ভয়েস টাইপিং আলাদা বান্ডেলে পাবেন।</p>
+            <p data-en="The IBus keyboard runs on compatible 64-bit Linux systems, including Ubuntu 24.04, Debian 13 and Fedora 44. Windows x64 users can choose Setup, Portable or a ZIP. Voice typing is an optional Windows add-on. Okkhor also runs on macOS 13 or later on Apple silicon and Intel.">৬৪-বিট Ubuntu 24.04, Debian 13 ও Fedora 44-সহ IBus সমর্থিত লিনাক্সে চলে। Windows x64-এর জন্য সেটআপ, পোর্টেবল বা ZIP বেছে নিন। ভয়েস টাইপিং আলাদা বান্ডেলে পাবেন। Apple silicon ও Intel ম্যাকে macOS 13 বা পরের সংস্করণে অক্ষর চলে।</p>
           </details>
           <details id="guide">
             <summary data-en="How do I install Okkhor?">কীভাবে অক্ষর ইনস্টল করব?</summary>

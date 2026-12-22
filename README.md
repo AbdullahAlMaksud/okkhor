@@ -1,15 +1,33 @@
 # Okkhor · অক্ষর
 
-Type **ami** with Phonetic or **gfmd** with Bangladesh National to write **আমি**. One offline IBus package works across supported Linux apps.
+A Bangla keyboard for Windows, Linux and macOS. Type **ami** with Phonetic or **gfmd** with Bangladesh National to write **আমি**. Typing and suggestions work offline.
 
-[বাংলা নির্দেশিকা](Okkhor-BN.md) · [Install with GitHub CLI](#github-cli) · [Linux and Windows downloads](https://abdullahalmaksud.github.io/okkhor/download.html) · [Website](https://abdullahalmaksud.github.io/okkhor/) · [Build from source](CONTRIBUTING.md)
+[বাংলা নির্দেশিকা](Okkhor-BN.md) · [Try it in your browser](https://abdullahalmaksud.github.io/okkhor/#try) · [All downloads](https://abdullahalmaksud.github.io/okkhor/download.html) · [Install with GitHub CLI](#github-cli) · [Build from source](CONTRIBUTING.md)
 
-| Download | Use |
-| --- | --- |
-| [Ubuntu / Debian DEB](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/okkhor-ibus_amd64.deb) | Install with App Center or APT. Tested on Ubuntu 24.04 and Debian 13 amd64. |
-| [Linux IBus ZIP](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-IBus-x86_64.zip) | Extract and run the installer on compatible x86-64 Linux. Tested on Fedora 44 and Debian 13. |
-| [Keyboard layouts and typing guide · PDF](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Layout-BN.pdf) | Four pages in Bengali with both key maps, Shift layers, vowel signs and conjuncts. |
-| [SHA256SUMS.txt](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt) | Check the files before installation. |
+## Download
+
+| System | Download | Setup |
+| --- | --- | --- |
+| **Windows** x64 | [Setup](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Setup-x64.exe) · [Portable](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Portable-x64.exe) · [Folder ZIP](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Folder-x64.zip) · [Voice add-on](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Voice-x64.exe) | [Windows](#windows) |
+| **Linux** x86-64 | [Ubuntu / Debian DEB](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/okkhor-ibus_amd64.deb) · [IBus ZIP](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-IBus-x86_64.zip) | [Linux](#linux) |
+| **macOS** 13 or later | [ZIP for Apple silicon and Intel](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-macOS.zip) | [macOS](#macos) |
+
+[Typing guide with both key maps · Bengali PDF](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Layout-BN.pdf) · Checksums for [Windows](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS-Windows.txt), [Linux](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt) and [macOS](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS-macOS.txt)
+
+## Compare platforms
+
+| | Windows | Linux | macOS |
+| --- | :---: | :---: | :---: |
+| Phonetic and National layouts | ✓ | ✓ | ✓ |
+| Offline word suggestions | ✓ | ✓ | ✓ |
+| Remembers your spelling choices | ✓ | ✓ | ✓ |
+| Suggestions in a row or a column | ✓ | Row | ✓ |
+| Voice typing | Offline or cloud, with the add-on | No | On your Mac, macOS 26 or later |
+| Writing pad and key map in the app | ✓ | No | No |
+| Floating toolbar and color themes | ✓ | No | No |
+| Switch language | F12 | Super + Space | Ctrl + Space or 🌐 |
+| Installs without an admin password | ✓ | No | ✓ |
+| Works on | Windows x64 | Ubuntu 24.04, Debian 13, Fedora 44 | macOS 13+, Apple silicon and Intel |
 
 ## Why Okkhor on Linux?
 
@@ -107,6 +125,39 @@ Switch with **Super + Space**. If a source is missing, check `ibus list-engine |
 Select US, remove the two Bangla sources and run `sudo apt remove okkhor-ibus` or `sudo bash uninstall.sh` in the extracted ZIP directory. Sign back in. Remove a ZIP installation before switching to the DEB and vice versa.
 
 The [v0.2.0 desktop, Fcitx and bundle](https://github.com/AbdullahAlMaksud/okkhor/releases/tag/v0.2.0) and [signed Flatpak repository](https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref) remain available. Flatpak does not install these IBus sources. Save notes, exit the desktop and disable the old Fcitx entry before switching. You can remove that add-on with `sudo apt remove fcitx5-okkhor` or the user Flatpak with `flatpak uninstall --user org.okkhor.keyboard`. Keep the data directory if you want to reuse your dictionary.
+
+## macOS
+
+### Install or update
+
+1. Download [Okkhor-macOS.zip](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-macOS.zip) and open it to extract the files.
+2. Open `install.command`. It installs Okkhor for your account and needs no admin password.
+3. In **System Settings → Keyboard → Text Input → Edit**, click **+**, choose **Bangla** and add **Bangla (Okkhor)** for Phonetic. Add **Bangla (BD)** only if you use the National layout.
+
+The app has no Apple Developer ID and is not notarized, so macOS may block `install.command`. If you downloaded it from this page, open **System Settings → Privacy & Security** and choose **Open Anyway**. If macOS then blocks Okkhor too, allow it the same way and open `install.command` again. To check the file first, save [SHA256SUMS-macOS.txt](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS-macOS.txt) next to the ZIP and run this command.
+
+```sh
+shasum -a 256 -c SHA256SUMS-macOS.txt
+```
+
+If the keyboards are missing from the list, reopen it, then try logging out and back in.
+
+### Type
+
+Switch with **Ctrl + Space**, the **🌐** key or the input menu.
+
+- **Phonetic** · Type `ami` for আমি. Use ↑ or ↓ to choose, Return to accept, Space to add a space or Esc to cancel. Type `,,` for ্.
+- **National** · Type `gfmd` for আমি. Use Shift for the upper layer and either Option key for AltGr.
+
+The input menu also has **Vertical suggestions** and **Remember my choices**.
+
+### Voice typing
+
+On macOS 26 or later, press **Control + Option + V** in any app and speak. Press it again to insert the text or **Esc** to cancel. Recording stops after 60 seconds. The first time, choose **Download Bangla voice model** from the input menu. The model comes from Apple and your audio stays on your Mac. Accuracy with Bangladeshi speech has not been measured.
+
+### Remove
+
+Remove the keyboards in Keyboard settings and open `uninstall.command`. The app moves to the Trash. Your dictionary stays in `~/Library/Application Support/Okkhor`.
 
 ## Windows
 

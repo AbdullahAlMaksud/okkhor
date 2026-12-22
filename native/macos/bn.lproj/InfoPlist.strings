@@ -1,0 +1,3 @@
+"org.okkhor.inputmethod.Okkhor.Phonetic" = "বাংলা (অক্ষর)";
+"org.okkhor.inputmethod.Okkhor.National" = "বাংলা (বিডি)";
+"NSMicrophoneUsageDescription" = "বাংলা ভয়েস টাইপিংয়ের জন্য অক্ষর মাইক্রোফোন ব্যবহার করে। অডিও এই ম্যাকেই প্রক্রিয়া করা হয়।";

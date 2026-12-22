@@ -3,14 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>অক্ষর ডাউনলোড · Okkhor for Linux &amp; Windows</title>
+    <title>অক্ষর ডাউনলোড · Okkhor for Windows, Linux &amp; macOS</title>
     <meta
       name="description"
-      content="Download Okkhor for Linux IBus or Windows x64. Find installation steps, GitHub CLI commands and checksums for each download."
+      content="Download Okkhor for Windows x64, Linux IBus or macOS. Find installation steps, GitHub CLI commands and checksums for each download."
     />
     <link rel="icon" href="assets/okkhor.svg" />
     <link rel="stylesheet" href="style.css" />
     <script defer src="language.js"></script>
+    <script defer src="platform.js"></script>
     <script defer src="download.js"></script>
   </head>
   <body>
@@ -39,6 +40,9 @@
             </a>
             <a id="tab-windows" role="tab" aria-selected="false" aria-controls="panel-windows" href="#windows">
               <svg aria-hidden="true" viewBox="0 0 24 24" class="windows-mark"><path d="M2 4.8 10.5 3.6V11H2zm10.2-1.5L22 2v9h-9.8zM2 12.7h8.5v7.7L2 19.2zm10.2 0H22V22l-9.8-1.4z"/></svg>Windows
+            </a>
+            <a id="tab-macos" role="tab" aria-selected="false" aria-controls="panel-macos" href="#macos">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M4 16 1 20h22l-3-4"/></svg>macOS
             </a>
           </div>
         </div>
@@ -162,6 +166,39 @@ sudo bash install.sh</code></pre>
         <pre><code>Get-FileHash .\Okkhor-*-x64.* -Algorithm SHA256</code></pre>
         <a class="more" href="https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/SHA256SUMS-Windows.txt">SHA256SUMS-Windows.txt ↓</a>
         <p data-en="Save your work and exit any older copy from the tray. Start Okkhor, select an English keyboard in Windows and use F12 to switch languages. Try typing bang in Bangla mode.">লেখা রেখে ট্রে থেকে পুরোনো কপিটি বন্ধ করুন। অক্ষর চালিয়ে Windows-এ ইংরেজি কীবোর্ড রাখুন। F12 দিয়ে বাংলা চালু করে bang লিখে দেখুন।</p>
+      </section>
+      <section class="wrap" id="panel-macos" role="tabpanel" aria-labelledby="tab-macos" tabindex="0">
+        <h2>macOS</h2>
+        <div class="packages">
+          <article>
+            <h3>ZIP</h3>
+            <p data-en="macOS 13+ · Apple silicon and Intel">macOS 13+ · Apple silicon ও Intel</p>
+            <a class="cta" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-macOS.zip" data-en="Download ZIP ↓">ZIP ডাউনলোড ↓</a>
+          </article>
+        </div>
+        <details class="verify">
+          <summary data-en="Verify the ZIP before installing (optional)">ইনস্টলের আগে ZIP যাচাই করুন (ঐচ্ছিক)</summary>
+          <p><a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS-macOS.txt">SHA256SUMS-macOS.txt ↓</a>
+            <span data-en="Save this file alongside the ZIP from the same release. Open Terminal in that folder and run the command below. Install only if you see OK.">একই রিলিজ থেকে এই ফাইলটি ZIP-এর ফোল্ডারে নামান। সেখানে Terminal খুলে নিচের কমান্ড দিন। OK না দেখালে ইনস্টল করবেন না।</span></p>
+          <pre><code>shasum -a 256 -c SHA256SUMS-macOS.txt</code></pre>
+        </details>
+        <h3 data-en="Install and add the keyboard">ইনস্টল করে কীবোর্ড যোগ করুন</h3>
+        <ol>
+          <li data-en="Extract the ZIP and open install.command in the extracted folder. You won’t need an admin password.">ZIP ফাইলটি খুলে ভেতরের ফোল্ডার থেকে install.command চালান। অ্যাডমিন পাসওয়ার্ড লাগবে না।</li>
+          <li data-en="The app is not notarized. If macOS blocks install.command, go to System Settings → Privacy &amp; Security and choose Open Anyway. If it then blocks Okkhor too, allow it the same way and open install.command again. Only do this for a file downloaded from this page.">অ্যাপটি নোটারাইজ করা হয়নি। macOS install.command খুলতে না দিলে System Settings → Privacy &amp; Security থেকে Open Anyway বেছে নিন। এরপর অক্ষরকেও আটকালে একইভাবে অনুমতি দিয়ে install.command আবার চালান। শুধু এই পেজ থেকে নামানো ফাইলের জন্য এটা করবেন।</li>
+          <li data-en="Go to System Settings → Keyboard → Text Input → Edit → + → Bangla. Add Bangla (Okkhor) for Phonetic. Add Bangla (BD) only if you use the National layout.">System Settings → Keyboard → Text Input → Edit → + → Bangla-তে যান। ফোনেটিকের জন্য Bangla (Okkhor) যোগ করুন। জাতীয় লেআউট ব্যবহার করলেই শুধু Bangla (BD) যোগ করুন।</li>
+          <li data-en="Switch languages with Ctrl + Space or the Globe key.">Ctrl + Space বা Globe কী চেপে ভাষা বদলান।</li>
+        </ol>
+        <h3 data-en="Try typing">টাইপ করে দেখুন</h3>
+        <p data-en="In Phonetic, type ami for আমি. Choose a word with ↑ ↓ and press Return to accept it. Press Space to add a space or Esc to cancel. Type two commas (,,) for a hasanta.">ফোনেটিকে ami লিখলে পাবেন আমি। ↑ ↓ দিয়ে শব্দ বেছে Return চাপুন। ফাঁক দিতে Space আর বাতিল করতে Esc চাপুন। হসন্ত দিতে পরপর দুটি কমা (,,) চাপুন।</p>
+        <p data-en="In National, type gfmd for আমি. Either Option key works as AltGr.">জাতীয় লেআউটে gfmd লিখলে পাবেন আমি। AltGr-এর জন্য যেকোনো পাশের Option কী চাপুন।</p>
+        <h3 data-en="Voice typing · macOS 26 or later">ভয়েস টাইপিং · macOS 26 বা পরের সংস্করণ</h3>
+        <p data-en="In the Okkhor input menu, choose Download Bangla voice model once. Press Control + Option + V to start speaking. Press it again to insert the text or Esc to cancel.">অক্ষরের ইনপুট মেনু থেকে Download Bangla voice model বেছে একবার মডেলটি নামান। Control + Option + V চেপে কথা বলুন। লেখা বসাতে আবার একই কী চাপুন। বাতিল করতে Esc চাপুন।</p>
+        <p data-en="Record up to 60 seconds at a time. Audio stays on your Mac. Accuracy with Bangladeshi speech has not yet been measured.">একবারে ৬০ সেকেন্ড পর্যন্ত কথা বলতে পারবেন। অডিও আপনার ম্যাকেই থাকে। বাংলাদেশি উচ্চারণে কতটা নির্ভুলভাবে লেখা আসে, তা এখনো মাপা হয়নি।</p>
+        <details>
+          <summary data-en="Uninstall">আনইনস্টল</summary>
+          <p data-en="Remove the input sources you added in Keyboard settings, then open uninstall.command. Your dictionary stays in ~/Library/Application Support/Okkhor.">আগে Keyboard সেটিংস থেকে আপনার যোগ করা ইনপুট সোর্সগুলো সরান। তারপর uninstall.command চালান। আপনার অভিধান থেকে যাবে ~/Library/Application Support/Okkhor ফোল্ডারে।</p>
+        </details>
       </section>
     </main>
     <footer>
