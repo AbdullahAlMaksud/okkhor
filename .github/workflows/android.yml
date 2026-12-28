@@ -1,0 +1,42 @@
+name: Okkhor Android
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: &inputs
+      - 'android/**'
+      - 'docs/phonetic.js'
+      - 'engine/national.json'
+      - 'engine/LICENSE-jatiya.txt'
+      - 'engine/tests/LICENSE-okkhor.txt'
+      - 'ingit/data/**'
+      - '.github/workflows/android.yml'
+  pull_request:
+    paths: *inputs
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install Android SDK components
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"'
+      - name: Build, test and lint
+        working-directory: android
+        run: sh gradlew :app:assemblePreview :app:typingTest :app:lintPreview
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Okkhor-Android-preview
+          path: android/app/build/outputs/apk/preview/app-preview.apk
+          if-no-files-found: error

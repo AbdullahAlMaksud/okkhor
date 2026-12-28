@@ -1,0 +1,5 @@
+<input-method xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="com.abdullahalmaksud.okkhor.SettingsActivity">
+    <subtype android:imeSubtypeLocale="bn_BD" android:languageTag="bn-BD"
+        android:imeSubtypeMode="keyboard" android:isAsciiCapable="true" />
+</input-method>

@@ -2,6 +2,8 @@
 
 The repository contains original application code and third-party materials. Each third-party project retains its own license.
 
+The Android keyboard packages the phonetic rules, National table and Ingit word list with their MIT notices. Its [emoji catalog](android/app/src/main/assets/emoji.tsv) is derived from [Unicode Emoji 17.0 test data](https://unicode.org/Public/17.0.0/emoji/emoji-test.txt), © 2025 Unicode, Inc. See the [Unicode License v3](android/app/src/main/assets/LICENSE-unicode.txt). Android supplies the glyphs.
+
 - [okkhor](https://github.com/gulshan/okkhor) powers phonetic conversion. The parser regression examples in engine/tests/upstream.rs retain the [upstream MIT notice](engine/tests/LICENSE-okkhor.txt).
 - [Ingit](ingit/) uses the [Bengali word list](https://github.com/OpenBangla/upodesh/blob/2aee9a5c8270cfe3c7abb578df1884f0913fff80/data/source-words.txt) from OpenBangla/upodesh 0.4.0. The [MIT notice](ingit/data/LICENSE-upodesh.txt) ships in both Linux and Windows packages. The search and ranking implementation is original to Okkhor.
 - [whisper.cpp](https://github.com/ggml-org/whisper.cpp) provides the Windows CPU transcription runtime. Its MIT notice is included in the optional Windows Okkhor Voice bundle.

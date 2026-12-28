@@ -1,0 +1,89 @@
+plugins {
+    id 'com.android.application' version '9.2.1'
+}
+
+android {
+    namespace = 'com.abdullahalmaksud.okkhor'
+    compileSdk = 36
+    buildToolsVersion = '36.0.0'
+    // Both interface languages must work offline, including in bundles.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
+    defaultConfig {
+        applicationId = 'com.abdullahalmaksud.okkhor'
+        minSdk = 26
+        targetSdk = 36
+        versionCode = 10
+        versionName = '0.6.1'
+    }
+
+    buildTypes {
+        preview {
+            initWith release
+            debuggable = false
+            signingConfig = signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    sourceSets.main.assets.srcDir('build/generated/keyboard')
+    sourceSets.main.res.srcDir('build/generated/icons')
+}
+
+// Compile the local SVG gallery into theme-tintable Android vector drawables.
+def keyboardIcons = tasks.register('keyboardIcons') {
+    def source = rootProject.file('icons.svg')
+    def target = layout.buildDirectory.dir('generated/icons/drawable')
+    inputs.file(source)
+    outputs.dir(target)
+    doLast {
+        def svg = new groovy.xml.XmlParser(false, false).parse(source)
+        def dir = target.get().asFile
+        dir.mkdirs()
+        svg.path.each { path ->
+            new File(dir, "ic_${path.@id}.xml").setText("""<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="22dp" android:height="22dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#FF000000" android:strokeWidth="${svg.'@stroke-width'}"
+        android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="${path.@d}" />
+</vector>
+""", 'UTF-8')
+        }
+    }
+}
+
+def typingAssets = tasks.register('typingAssets', Exec) {
+    workingDir rootProject.projectDir
+    inputs.files(rootProject.files('typing.mjs', '../docs/phonetic.js', '../engine/national.json',
+        '../ingit/data/common.txt', '../ingit/data/words.txt', '../engine/tests/LICENSE-okkhor.txt',
+        '../engine/LICENSE-jatiya.txt', '../ingit/data/LICENSE-upodesh.txt'))
+    outputs.dir(layout.buildDirectory.dir('generated/keyboard'))
+    commandLine 'node', 'typing.mjs'
+}
+tasks.named('preBuild').configure { dependsOn typingAssets, keyboardIcons }
+
+// Run the portable parser against the same examples that exercise the Rust engine.
+def compileTyping = tasks.register('compileTyping', JavaCompile) {
+    source files('src/main/java/com/abdullahalmaksud/okkhor/Typing.java',
+                 'src/main/java/com/abdullahalmaksud/okkhor/Layouts.java',
+                 'src/main/java/com/abdullahalmaksud/okkhor/KeyboardSpacing.java',
+                 'src/main/java/com/abdullahalmaksud/okkhor/KeyboardSize.java',
+                 'src/main/java/com/abdullahalmaksud/okkhor/Ingit.java', 'src/main/java/com/abdullahalmaksud/okkhor/Phrases.java',
+                 '../test/TypingTest.java')
+    destinationDirectory = layout.buildDirectory.dir('typing-test')
+    classpath = files()
+    options.encoding = 'UTF-8'
+}
+def typingTest = tasks.register('typingTest', JavaExec) {
+    dependsOn typingAssets, compileTyping
+    workingDir rootProject.projectDir
+    classpath = files(compileTyping.flatMap { it.destinationDirectory })
+    mainClass = 'com.abdullahalmaksud.okkhor.TypingTest'
+}
+tasks.named('check').configure { dependsOn typingTest }

@@ -2,11 +2,22 @@
 
 Start with stable Rust, Cargo, Git and a C++ compiler. Only Windows and frontend development require Node.js 22+ and npm. Run commands from the repository root.
 
+## Platform projects
+
+Run the command for your target from the repository root on a compatible build host. The npm shortcuts dispatch to the same projects. Android builds independently of Cargo and the desktop release.
+
+| Project | Direct build | Shortcut |
+| --- | --- | --- |
+| [Android](android/README.md) | From `android` run `sh gradlew :app:assemblePreview :app:typingTest :app:lintPreview` or use `gradlew.bat` on Windows | `npm run build:android` |
+
+Android uses the shared typing tables and word data at build time. Its microphone permissions and on-device speech service belong to the Android app.
+
 ## Project layout
 
 | Directory | Responsibility |
 | --- | --- |
 | ui | React, TypeScript, themes, app logo, keyboard reference |
+| android | Native input method, settings, voice keyboard and Android tests |
 | engine | National Unicode table, phonetic parsing, suggestions, SQLite preferences, voice IPC client and native C interface |
 | desktop | Tauri windows, tray, credentials, audio capture and transcription |
 | native/windows | Portable helper, isolated input tests and experimental TSF service |

@@ -1,5 +1,8 @@
 * text=auto
 *.sh text eol=lf
+android/gradlew text eol=lf
+android/gradlew.bat text eol=crlf
+android/**/*.tsv text eol=lf
 ingit/data/*.txt text eol=lf
 *.png binary
 *.ico binary

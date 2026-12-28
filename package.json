@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build:android": "cd android && java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain :app:assemblePreview :app:typingTest :app:lintPreview",
     "build": "node scripts/icon.mjs && tsc --noEmit && vite build",
     "dev": "vite --host 127.0.0.1"
   },

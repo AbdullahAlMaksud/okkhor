@@ -2,6 +2,8 @@
 
 A Bangla keyboard for Windows, Linux and macOS. Type **ami** with Phonetic or **gfmd** with Bangladesh National to write **আমি**. Typing and suggestions work offline.
 
+**Android preview** · [Build and set up the native Android keyboard](android/README.md) with four Bengali layouts, English, Arabic, Chakma, emoji, key previews and optional on-device dictation.
+
 [বাংলা নির্দেশিকা](Okkhor-BN.md) · [Try it in your browser](https://abdullahalmaksud.github.io/okkhor/#try) · [All downloads](https://abdullahalmaksud.github.io/okkhor/download.html) · [Install with GitHub CLI](#github-cli) · [Build from source](CONTRIBUTING.md)
 
 ## Download
